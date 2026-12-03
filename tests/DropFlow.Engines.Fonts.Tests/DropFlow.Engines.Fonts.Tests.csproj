@@ -12,7 +12,7 @@
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
     <!-- Test-only second reader: ImageMagick draws text with FreeType, an independent font parser (same package and version the engines use). -->
-    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.0.0" />
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
   </ItemGroup>
 
   <ItemGroup>

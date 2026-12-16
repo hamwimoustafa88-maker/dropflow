@@ -1,0 +1,6 @@
+--- a/a.txt
++++ b/b.txt
+@@ -1,2 +1,3 @@
+ Hello   World
+ keep
++new

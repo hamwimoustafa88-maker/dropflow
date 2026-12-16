@@ -167,6 +167,7 @@ internal sealed class AppHost : IDisposable
         FileLog.Info($"DropFlow {Version} starting");
 
         Loc = JsonLocalizer.Load(LanguageResolver.Resolve(Settings.Language, CultureInfo.CurrentUICulture.Name));
+        ReportLanguage.Current = Loc.Language; // reports tools write (inspection, comparison) follow the UI language
         Catalog = ToolCatalog.LoadEmbedded();
         Engines = new EngineLocator(Paths.DataDir);
         Installer = new EngineInstaller(Engines);

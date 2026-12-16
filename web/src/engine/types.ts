@@ -19,6 +19,8 @@ export interface Job {
   /** Always one file, except for tools marked `multi: true` in the catalog (merge, to-pdf, zip...). */
   files: File[];
   options: OptionValues;
+  /** UI language ("ar" or "en") for reports a tool writes into a file (inspection, comparison...). */
+  locale?: string;
 }
 
 /** fraction is 0..1; message is an optional short English log line (never shown as UI copy). */

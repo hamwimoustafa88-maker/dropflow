@@ -1,0 +1,37 @@
+{
+ "files": 1234,
+ "bytes": 5678901,
+ "folders": 2,
+ "chosenFiles": 3,
+ "emptySkipped": 1,
+ "groups": [
+  {
+   "size": 1000,
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "paths": [
+    "C:\\pics\\b.jpg",
+    "C:\\pics\\a.jpg"
+   ]
+  },
+  {
+   "size": 10,
+   "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "paths": [
+    "notes.txt",
+    "=evil,name.txt",
+    "copy of notes.txt"
+   ]
+  },
+  {
+   "size": 5000,
+   "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+   "paths": [
+    "صور/عطلة.png",
+    "صور/عطلة (2).png"
+   ]
+  }
+ ],
+ "unreadable": [
+  "C:\\locked.db"
+ ]
+}

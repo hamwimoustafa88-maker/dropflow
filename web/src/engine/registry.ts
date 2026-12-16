@@ -9,6 +9,7 @@ import { archiveConverter } from "./converters/archive";
 import { booksConverter } from "./converters/books";
 import { comicsConverter } from "./converters/comics";
 import { dataConverter } from "./converters/data";
+import { fileToolsConverter } from "./converters/filetools";
 import { fontsConverter } from "./converters/fonts";
 import { generalConverter } from "./converters/general";
 import { imagesConverter } from "./converters/images";
@@ -54,5 +55,6 @@ export const registry = new Registry([
   fontsConverter,
   booksConverter,
   comicsConverter,
+  fileToolsConverter,
   generalConverter,
 ]);

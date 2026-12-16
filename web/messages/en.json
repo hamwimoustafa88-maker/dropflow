@@ -408,7 +408,14 @@
       "bookDrm": "Protected by DRM",
       "bookEmpty": "The book has no text",
       "comicEmpty": "No pictures in this comic",
-      "comicArchive": "RAR and 7z comics need the Windows app"
+      "comicArchive": "RAR and 7z comics need the Windows app",
+      "notText": "{name} is not text",
+      "needExactlyTwo": "Pick exactly two files",
+      "noPiiKinds": "Pick at least one kind",
+      "noPii": "No personal data found",
+      "badColor": "Not a colour (#RRGGBB)",
+      "barcodeInvalid": "Not valid for {kind}",
+      "barcodeCheckDigit": "Check digit should be {digit}"
     },
     "sr": {
       "wheelPage": "Page {page} of {total}"
@@ -446,12 +453,17 @@
       "img_redact": "Redact",
       "img_collage": "Collage",
       "img_icons": "Icons",
-      "img_qr": "Read QR",
+      "img_qr": "QR & barcode",
       "img_ocr": "Text (OCR)",
       "img_remove_bg": "Remove background",
       "gen_rename": "Rename",
       "data_to_vcard": "Make contacts",
-      "data_to_ical": "Make calendar"
+      "data_to_ical": "Make calendar",
+      "gen_inspect": "Inspect file",
+      "gen_duplicates": "Find duplicates",
+      "txt_compare": "Compare texts",
+      "txt_redact_pii": "Hide personal data",
+      "aud_waveform": "Waveform picture"
     },
     "opt": {
       "quality": "Quality",
@@ -514,7 +526,22 @@
       "regex": "Regular expression",
       "ignoreCase": "Ignore case",
       "case": "Letter case",
-      "trim": "Trim spaces"
+      "trim": "Trim spaces",
+      "fixExtension": "Fixed copy",
+      "language": "Report language",
+      "includeEmpty": "Count empty files",
+      "ignoreWhitespace": "Ignore spaces",
+      "email": "E-mail addresses",
+      "phone": "Phone numbers",
+      "iban": "IBAN accounts",
+      "card": "Card numbers",
+      "ip": "IP addresses",
+      "url": "Secrets in links",
+      "mask": "Hide as",
+      "axis": "Time axis",
+      "preset": "Social size",
+      "symbology": "Barcode type",
+      "showText": "Text under bars"
     },
     "optOp": {
       "pdf_page_numbers": {
@@ -535,7 +562,8 @@
       "format": {
         "same": "Same",
         "n": "3",
-        "n_of_total": "3 / 12"
+        "n_of_total": "3 / 12",
+        "svg": "SVG"
       },
       "action": {
         "view": "View",
@@ -562,7 +590,9 @@
       },
       "mode": {
         "encode": "Encode",
-        "decode": "Decode"
+        "decode": "Decode",
+        "read": "Read code",
+        "barcode": "Make barcode"
       },
       "filter": {
         "none": "None",
@@ -582,7 +612,9 @@
       "style": {
         "solid": "Solid",
         "blur": "Blur",
-        "pixelate": "Pixelate"
+        "pixelate": "Pixelate",
+        "mirrored": "Mirrored",
+        "bars": "Bars"
       },
       "layout": {
         "grid": "Grid",
@@ -592,7 +624,9 @@
       },
       "fit": {
         "contain": "Fit inside",
-        "cover": "Fill"
+        "cover": "Fill",
+        "inside": "Fit inside",
+        "pad": "Fit + background"
       },
       "lang": {
         "auto": "Arabic + English",
@@ -610,6 +644,31 @@
         "upper": "UPPER CASE",
         "title": "Title Case",
         "sentence": "Sentence case"
+      },
+      "language": {
+        "auto": "Site language",
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "mask": {
+        "label": "Label [EMAIL]",
+        "stars": "Stars ****",
+        "partial": "Partly"
+      },
+      "symbology": {
+        "code128": "Code 128",
+        "ean13": "EAN-13"
+      },
+      "preset": {
+        "none": "None",
+        "youtube_thumbnail": "YouTube 1280×720",
+        "open_graph": "Link preview 1200×630",
+        "instagram_post": "Instagram 1080×1080",
+        "instagram_portrait": "Instagram 1080×1350",
+        "instagram_story": "Story 1080×1920",
+        "x_header": "X header 1500×500",
+        "linkedin_banner": "LinkedIn 1584×396",
+        "whatsapp_status": "WhatsApp status 1080×1920"
       }
     },
     "ph": {

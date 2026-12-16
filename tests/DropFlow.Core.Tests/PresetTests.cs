@@ -39,7 +39,8 @@ public class PresetTests
     public void Built_in_presets_cover_the_common_sharing_sizes()
     {
         var names = BuiltInRecipes.All.Where(r => r.OnWheel).Select(r => r.Name).ToList();
-        Assert.Equal(["whatsapp-video", "discord-video", "email-video", "instagram-photo"], names);
+        Assert.Equal(["whatsapp-video", "discord-video", "email-video", "instagram-photo", "youtube-thumbnail", "open-graph", "instagram-post",
+            "instagram-portrait", "instagram-story", "x-header", "linkedin-banner", "whatsapp-status"], names);
         Assert.All(BuiltInRecipes.All.Where(r => r.OnWheel), r =>
         {
             Assert.Matches(@"\p{IsArabic}", r.LabelAr!);
@@ -59,7 +60,20 @@ public class PresetTests
 
         var photo = builder.Build([@"C:\cat.png"], "en", [], WheelPins.None);
         Assert.Contains(photo.Tools, w => w.Id == "preset:instagram-photo" && w.Label == "Instagram photo (1080 px)");
-        Assert.DoesNotContain(photo.Tools, w => w.Id.StartsWith("preset:") && w.Id != "preset:instagram-photo");
+        Assert.Contains(photo.Tools, w => w.Id == "preset:youtube-thumbnail" && w.Label == "YouTube thumbnail (1280×720)");
+        Assert.DoesNotContain(video.Tools, w => w.Id == "preset:youtube-thumbnail");
+    }
+
+    [Fact]
+    public void Social_sizes_are_the_published_ones_and_crop_to_cover()
+    {
+        Assert.Equal(
+            [("youtube-thumbnail", 1280, 720), ("open-graph", 1200, 630), ("instagram-post", 1080, 1080), ("instagram-portrait", 1080, 1350),
+             ("instagram-story", 1080, 1920), ("x-header", 1500, 500), ("linkedin-banner", 1584, 396), ("whatsapp-status", 1080, 1920)],
+            BuiltInRecipes.SocialSizes);
+        var story = BuiltInRecipes.All.Single(r => r.Name == "instagram-story");
+        Assert.Equal(false, story.Steps[0].Options!["noUpscale"]);
+        Assert.Equal("convert:jpg", story.Steps[1].Operation);
     }
 
     [Fact]

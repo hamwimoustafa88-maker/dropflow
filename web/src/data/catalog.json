@@ -1,7 +1,7 @@
 {
   "stats": {
     "conversions": 1257,
-    "tools": 73,
+    "tools": 78,
     "actions": 7,
     "categories": 13
   },
@@ -1018,6 +1018,22 @@
       "multi": true
     },
     {
+      "id": "aud.waveform",
+      "cat": "audio",
+      "alsoIn": [
+        "video"
+      ],
+      "wheel": "tools",
+      "en": "Waveform picture",
+      "ar": "صورة الموجة الصوتية",
+      "engine": "ffmpeg",
+      "platforms": [
+        "windows",
+        "web"
+      ],
+      "phase": 4
+    },
+    {
       "id": "pdf.compress",
       "cat": "pdf",
       "wheel": "tools",
@@ -1386,6 +1402,62 @@
       "wheel": "tools",
       "en": "Base64 encode or decode",
       "ar": "ترميز Base64",
+      "engine": "dotnet",
+      "platforms": [
+        "windows",
+        "web"
+      ],
+      "phase": 4
+    },
+    {
+      "id": "gen.inspect",
+      "cat": "general",
+      "wheel": "tools",
+      "en": "Inspect file (real type)",
+      "ar": "فحص الملف (نوعه الحقيقي)",
+      "engine": "dotnet",
+      "platforms": [
+        "windows",
+        "web"
+      ],
+      "phase": 4
+    },
+    {
+      "id": "gen.duplicates",
+      "cat": "general",
+      "wheel": "tools",
+      "en": "Find duplicate files",
+      "ar": "البحث عن الملفات المكررة",
+      "engine": "dotnet",
+      "platforms": [
+        "windows",
+        "web"
+      ],
+      "phase": 4,
+      "multi": true,
+      "folder": true
+    },
+    {
+      "id": "txt.compare",
+      "cat": "general",
+      "wheel": "tools",
+      "en": "Compare two texts",
+      "ar": "مقارنة نصين",
+      "engine": "dotnet",
+      "platforms": [
+        "windows",
+        "web"
+      ],
+      "phase": 4,
+      "multi": true,
+      "maxFiles": 2
+    },
+    {
+      "id": "txt.redact-pii",
+      "cat": "general",
+      "wheel": "tools",
+      "en": "Remove personal data from text",
+      "ar": "حذف البيانات الشخصية من النص",
       "engine": "dotnet",
       "platforms": [
         "windows",

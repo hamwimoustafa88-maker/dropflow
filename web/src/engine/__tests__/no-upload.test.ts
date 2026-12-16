@@ -112,6 +112,7 @@ describe("no code path uploads user data", () => {
       // studio utilities: the SVG namespace name written into generated SVG text, never fetched
       "src/utilities/studio/css.ts: http://www.w3.org/2000/svg",
       "src/utilities/studio/SvgDataUri.tsx: http://www.w3.org/2000/svg",
+      "src/engine/lib/barcode.ts: http://www.w3.org/2000/svg",
     ];
     expect([...urls].filter((u) => !allowed.includes(u))).toEqual([]);
   });

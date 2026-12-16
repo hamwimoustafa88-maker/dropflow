@@ -141,7 +141,32 @@ public static class BuiltInRecipes
         new("instagram-photo", [new("img.resize", new Dictionary<string, object?> { ["width"] = 1080d }), new("convert:jpg", new Dictionary<string, object?> { ["quality"] = 90d })],
             Description: "1080 px wide JPG, the size Instagram shows.", Label: "Instagram photo (1080 px)", LabelAr: "صورة إنستغرام (1080px)",
             Categories: ["image"], OnWheel: true),
+        // social-media sizes (2026): cover-crop to the exact size from the centre, then a good JPG. "Resize" with fit = pad keeps the whole
+        // picture on a background instead, and "Save as a preset" keeps that choice.
+        Social("youtube-thumbnail", 1280, 720, "YouTube thumbnail", "صورة مصغّرة يوتيوب"),
+        Social("open-graph", 1200, 630, "Link preview (Open Graph)", "معاينة الرابط (Open Graph)"),
+        Social("instagram-post", 1080, 1080, "Instagram post (square)", "منشور إنستغرام (مربع)"),
+        Social("instagram-portrait", 1080, 1350, "Instagram post (portrait)", "منشور إنستغرام (طولي)"),
+        Social("instagram-story", 1080, 1920, "Instagram story", "قصة إنستغرام"),
+        Social("x-header", 1500, 500, "X header", "غلاف X"),
+        Social("linkedin-banner", 1584, 396, "LinkedIn banner", "غلاف لينكدإن"),
+        Social("whatsapp-status", 1080, 1920, "WhatsApp status", "حالة واتساب"),
     ];
+
+    /// <summary>The picture sizes of social-media presets: name, width, height.</summary>
+    public static IReadOnlyList<(string Name, int Width, int Height)> SocialSizes =>
+        All.Where(r => r.Steps.Count == 2 && r.Steps[0].Options?.GetValueOrDefault("fit") as string == "cover")
+           .Select(r => (r.Name, Convert.ToInt32(r.Steps[0].Options!["width"]), Convert.ToInt32(r.Steps[0].Options!["height"]))).ToList();
+
+    private static Recipe Social(string name, int width, int height, string label, string labelAr) =>
+        new(name,
+            [
+                new("img.resize", new Dictionary<string, object?> { ["width"] = (double)width, ["height"] = (double)height, ["fit"] = "cover", ["noUpscale"] = false }),
+                new("convert:jpg", new Dictionary<string, object?> { ["quality"] = 90d }),
+            ],
+            Description: $"{width} × {height} JPG for {label}, cropped from the centre.",
+            Label: $"{label} ({width}×{height})", LabelAr: $"{labelAr} ({width}×{height})",
+            Categories: ["image"], OnWheel: true);
 
     /// <summary>The recipes whose steps all have a converter for at least one extension DropFlow can see.</summary>
     public static IEnumerable<Recipe> Available(ToolRegistry registry) =>

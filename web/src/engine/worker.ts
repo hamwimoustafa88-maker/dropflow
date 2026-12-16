@@ -28,7 +28,7 @@ self.onmessage = async (event: MessageEvent<WorkerCommand>) => {
   try {
     const converter = registry.byId(msg.converterId);
     if (!converter) throw new ConvertError("unsupported", {}, `unknown converter ${msg.converterId}`);
-    const job: Job = { id: msg.id, operation: msg.operation, files: msg.files, options: msg.options };
+    const job: Job = { id: msg.id, operation: msg.operation, files: msg.files, options: msg.options, locale: msg.locale };
     const outputs = await converter.run(
       job,
       (fraction, message) => post({ type: "progress", id: msg.id, fraction, message }),

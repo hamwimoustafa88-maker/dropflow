@@ -63,6 +63,7 @@
     { "id": "aud.bleep",      "cat": "audio", "wheel": "tools", "en": "Bleep audio",            "ar": "إخفاء مقاطع بصوت صفير",       "engine": "ffmpeg", "platforms": ["windows"], "phase": 3, "tg": "audio:BLEEP" },
     { "id": "aud.transcribe", "cat": "audio", "wheel": "tools", "en": "Speech to text",         "ar": "تحويل الكلام إلى نص",         "engine": "whisper","platforms": ["windows"], "phase": 3 },
     { "id": "aud.merge",      "cat": "audio", "wheel": "tools", "en": "Join audio files",       "ar": "دمج الملفات الصوتية",         "engine": "ffmpeg", "platforms": ["windows"], "phase": 3, "multi": true },
+    { "id": "aud.waveform",   "cat": "audio", "alsoIn": ["video"], "wheel": "tools", "en": "Waveform picture", "ar": "صورة الموجة الصوتية", "engine": "ffmpeg", "platforms": ["windows","web"], "phase": 4 },
 
     { "id": "pdf.compress",   "cat": "pdf", "wheel": "tools", "en": "Compress PDFs",            "ar": "ضغط PDF",                     "engine": "ghostscript", "platforms": ["windows","web"], "phase": 2, "tg": "pdf:COMPRESS" },
     { "id": "pdf.merge",      "cat": "pdf", "wheel": "tools", "en": "Merge PDFs",               "ar": "دمج ملفات PDF",               "engine": "qpdf",        "platforms": ["windows","web"], "phase": 2, "multi": true, "tg": "pdf:MERGE" },
@@ -95,6 +96,10 @@
     { "id": "gen.rename",     "cat": "general", "wheel": "tools", "en": "Batch rename",         "ar": "إعادة تسمية جماعية",          "engine": "dotnet", "platforms": ["windows", "web"], "phase": 4, "multi": true },
     { "id": "gen.hash",       "cat": "general", "wheel": "tools", "en": "File hash (MD5, SHA-256)","ar": "بصمة الملف (MD5, SHA-256)","engine": "dotnet", "platforms": ["windows","web"], "phase": 4 },
     { "id": "gen.base64",     "cat": "general", "wheel": "tools", "en": "Base64 encode or decode","ar": "ترميز Base64",              "engine": "dotnet", "platforms": ["windows","web"], "phase": 4 },
+    { "id": "gen.inspect",    "cat": "general", "wheel": "tools", "en": "Inspect file (real type)", "ar": "فحص الملف (نوعه الحقيقي)", "engine": "dotnet", "platforms": ["windows","web"], "phase": 4 },
+    { "id": "gen.duplicates", "cat": "general", "wheel": "tools", "en": "Find duplicate files", "ar": "البحث عن الملفات المكررة", "engine": "dotnet", "platforms": ["windows","web"], "phase": 4, "multi": true, "folder": true },
+    { "id": "txt.compare",    "cat": "general", "wheel": "tools", "en": "Compare two texts", "ar": "مقارنة نصين", "engine": "dotnet", "platforms": ["windows","web"], "phase": 4, "multi": true, "maxFiles": 2 },
+    { "id": "txt.redact-pii", "cat": "general", "wheel": "tools", "en": "Remove personal data from text", "ar": "حذف البيانات الشخصية من النص", "engine": "dotnet", "platforms": ["windows","web"], "phase": 4 },
     { "id": "doc.remove-macros", "cat": "general", "wheel": "tools", "en": "Remove macros",          "ar": "إزالة الماكرو", "engine": "dotnet", "platforms": ["windows"], "phase": 2 }
   ],
   "actions": [

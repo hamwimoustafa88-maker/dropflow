@@ -102,6 +102,7 @@ export function buildWheels(
   // Tools: catalog order, filtered by what the registry really supports for every file.
   for (const tool of catalogTools) {
     if (tool.multi && files.length < 2 && !MULTI_SINGLE_OK.has(tool.id)) continue;
+    if (tool.maxFiles !== undefined && files.length > tool.maxFiles) continue;
     const converters = exts.map((e) => registry.find(tool.id, e));
     if (converters.some((c) => !c)) continue;
     wheels.tools.push({

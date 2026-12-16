@@ -5,6 +5,7 @@
 import { getImageCaps, setImageCaps, type ImageCaps } from "../caps";
 import { canDecode, canEncode } from "../lib/image-formats";
 import { normalizeExt } from "../names";
+import { SOCIAL_SIZES } from "../lib/social-sizes";
 import type { Converter, Job, ProgressFn, Runtime, ToolOption } from "../types";
 
 export const CONVERT_TARGETS = ["png", "jpg", "webp", "avif", "bmp", "gif", "tiff", "ico", "pdf"] as const;
@@ -65,6 +66,9 @@ function optionsFor(operation: string): readonly ToolOption[] {
         { key: "width", kind: "number", default: 0, min: 0, max: 16384, step: 1 },
         { key: "height", kind: "number", default: 0, min: 0, max: 16384, step: 1 },
         { key: "keepRatio", kind: "bool", default: true },
+        { key: "preset", kind: "choice", default: "none", choices: ["none", ...SOCIAL_SIZES.map((s) => s.id)] },
+        { key: "fit", kind: "choice", default: "inside", choices: ["inside", "cover", "pad"] },
+        { key: "background", kind: "text", default: "#ffffff", placeholder: "#ffffff" },
       ];
     case "img.crop":
       return [{ key: "ratio", kind: "choice", default: "1:1", choices: CROP_RATIOS }];

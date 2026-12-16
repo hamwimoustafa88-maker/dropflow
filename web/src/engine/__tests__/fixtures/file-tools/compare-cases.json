@@ -1,0 +1,51 @@
+[
+ {
+  "id": "basic",
+  "a": "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\ntwelve\n",
+  "b": "one\nTWO\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\neleven\ntwelve\nthirteen\n",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ },
+ {
+  "id": "arabic",
+  "a": "السلام عليكم ورحمة الله\nهذا سطر ثابت\nالسعر: 100 دولار\n",
+  "b": "السلام عليكم ورحمة الله وبركاته\nهذا سطر ثابت\nالسعر: 120 دولار\nسطر جديد، مع «علامات»\n",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ },
+ {
+  "id": "deleted",
+  "a": "a\nb\nc\nd\n<x & y>\n",
+  "b": "a\nd\n",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ },
+ {
+  "id": "noeol",
+  "a": "alpha\nbeta",
+  "b": "alpha\ngamma",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ },
+ {
+  "id": "ignore",
+  "a": "Hello   World\nkeep\n",
+  "b": "hello world \nkeep\nnew\n",
+  "ignoreWhitespace": true,
+  "ignoreCase": true
+ },
+ {
+  "id": "same",
+  "a": "x\ny\n",
+  "b": "x\r\ny\r\n",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ },
+ {
+  "id": "empty",
+  "a": "",
+  "b": "first line\n",
+  "ignoreWhitespace": false,
+  "ignoreCase": false
+ }
+]

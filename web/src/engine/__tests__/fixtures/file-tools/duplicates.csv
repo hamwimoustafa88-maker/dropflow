@@ -1,0 +1,8 @@
+group,sha256,size_bytes,copies,path
+1,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,5000,2,صور/عطلة (2).png
+1,cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc,5000,2,صور/عطلة.png
+2,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,1000,2,C:\pics\a.jpg
+2,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,1000,2,C:\pics\b.jpg
+3,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,10,3,"'=evil,name.txt"
+3,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,10,3,copy of notes.txt
+3,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb,10,3,notes.txt

@@ -66,6 +66,21 @@ commit (`/resolve/<40 hex>/`) and compute the hashes from a real download; `Mode
 A catalog tool belongs to one `cat`, but `"alsoIn": ["video"]` offers it on other categories' wheels too (`aud.trim-silence` trims the sound of
 a video). The converter's `Supports` must then accept those inputs as well, and nothing else.
 
+## Reports written into a file
+A tool that writes a readable report (`gen.inspect`, `gen.duplicates`, `txt.compare`) takes a `language` option (`auto`, `en`, `ar`) and reads
+its words from `strings.{en,ar}.json` keys `report.*` through `ReportLanguage.Strings(option)`; `auto` follows the app's UI language
+(`ReportLanguage.Current`, set by `AppHost`; English on the command line). The website keeps a copy of these keys in
+`web/src/engine/lib/report-strings.json` (a test fails when they drift) and gets the UI language through `Job.locale`.
+
+## Tools shared with the website
+When the same algorithm runs on both sides (signatures, text diff, personal-data finder, duplicates report, waveform pixels), keep the C# and
+TypeScript code line-by-line ports and put shared fixtures in `web/src/engine/__tests__/fixtures/file-tools/`. Both test suites read them;
+golden outputs are written by the C# side with `DROPFLOW_WRITE_GOLDEN=1` (then reviewed) and must match byte for byte on the web.
+
+## A tool for a folder
+`"multi": true` tools need two files before the wheel offers them; `"folder": true` also offers the tool for a single folder
+(`gen.duplicates` searches inside it).
+
 ## Option formats filled by an editor
 Some options are lists a future visual editor fills. They are plain `Text` options so the generic form, recipes and the CLI can set them too.
 - `vid.redact` → `boxes`: compact text `x,y,w,h@start-end; …` (pixels of the picture as displayed; `@start-end` is optional, either side may be

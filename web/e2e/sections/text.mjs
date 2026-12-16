@@ -126,7 +126,7 @@ export async function textTools({ b, base, out, files }) {
   await section("not-in-browser: a .docx gets only generic tools and the Windows app hint", async () => {
     await freshApp(b, base, "en");
     await addFiles(b, [files.docx]);
-    check("docx: Convert tab disabled; tools = zip/hash/base64 only (+ Add when this browser can Share)", (await tabEnabled(b, "convert")) === false && JSON.stringify((await wedgeIds(b)).filter((i) => i !== "wheel.add")) === JSON.stringify(["arc.zip", "gen.hash", "gen.base64"]), (await wedgeIds(b)).join(","));
+    check("docx: Convert tab disabled; tools = zip/hash/base64/inspect only (+ Add when this browser can Share)", (await tabEnabled(b, "convert")) === false && JSON.stringify((await wedgeIds(b)).filter((i) => i !== "wheel.add")) === JSON.stringify(["arc.zip", "gen.hash", "gen.base64", "gen.inspect"]), (await wedgeIds(b)).join(","));
     const hint = await b.ev("document.querySelector('[data-testid=windows-hint]')?.innerText.replace(/\\s+/g, ' ')");
     check("hint lists what the desktop app is for (PDF, TXT...) with the download link", /Windows app/.test(hint) && /PDF/.test(hint) && /Download for Windows/.test(hint) && !/Soon/.test(hint), hint);
   });

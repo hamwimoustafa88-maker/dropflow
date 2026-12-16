@@ -437,7 +437,7 @@ export function AppShell() {
 
   const start = useCallback(
     (wedge: Wedge, options: OptionValues) => {
-      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi });
+      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi, locale });
       addRecent(appEntryId(wedge.operation, categoryForExtension(extensionOf(files[0]?.name ?? ""))?.id));
       setPending(null);
       setFocusToken((n) => n + 1);
@@ -446,7 +446,7 @@ export function AppShell() {
         activityRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
       );
     },
-    [session, files],
+    [session, files, locale],
   );
 
   const runAction = useCallback(

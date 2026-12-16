@@ -5,7 +5,7 @@ and a radial wheel appears to convert, process, or act on files 100% locally —
 License: **GPL-3.0-or-later — free and open source** (owner's decision 2026-10-21, ADR-0013, supersedes the proprietary ADR-0010).
 The repository is public and open to contributors; the DropFlow name/logo are reserved (TRADEMARK.md). Audience includes Arab developers. Audience: Arabic + English users.
 
-**Status (2026-11-18):** a feature round adopted ideas from another open-source converter (history entry 2026-11-18; status.md first section). **Earlier (2026-10-21):** The owner told us to build all remaining phases without waiting. The Phase 0 manual gate
+**Status (2026-12-16):** browser-tools round (`/tools`, 95 utilities, DXF, 7z encryption; history entry 2026-12-16). **Earlier (2026-11-18):** a feature round adopted ideas from another open-source converter (history entry 2026-11-18; status.md first section). **Earlier (2026-10-21):** The owner told us to build all remaining phases without waiting. The Phase 0 manual gate
 (`docs/phase0-checklist.md`) was our own rule; the owner reports the drag test PASSED on their PC (2026-10-21, per-row results not recorded; Windows 11 and
 multi-monitor/DPI untested) — remaining input-capture risk is tracked in `docs/status.md`, which is the honest
 verified-vs-unverified ledger: read it before claiming anything works. Landing page (`web/`, ar/en, static, noindex) is done; CTAs
@@ -116,6 +116,13 @@ After every change to the project (code, docs, decisions, dependencies), before 
 3. Keep at most 30 entries here; move older ones to `docs/history.md`.
 
 ## Project History
+- 2026-12-16 — Browser-tools round (owner: study jellykit.dev, "develop as much as possible"; chose everything possible, no competitor names, 7z AES-256):
+  `/tools` hub + 95 utilities (dev 46, studio 49; data `web/src/data/utilities/*.json`, lazy components `web/src/utilities/<group>`, strings
+  `web/messages/groups/*`, merged at load by `src/i18n/merge.ts`), Ctrl+K palette, favourites/recent, `/settings`, "0 bytes sent" badge, guides,
+  local-vs-cloud page, landing drop hand-over; file tools gen.inspect, txt.compare, txt.redact-pii, aud.waveform, gen.duplicates, social presets, barcodes;
+  DXF (new category `cad`, own reader `Engines.Pdf/Cad` + `web/src/engine/lib/dxf.ts`), `arc.encrypt` (7z AES-256, password on stdin), Home Ctrl+K
+  (`Core/Search/ToolSearch`). Five parallel branches merged; fixed on merge: invoice/receipt/quote meta description was "Description". Catalog 1260
+  conversions / 79 tools; .NET 4,611 + web 1,380 Vitest pass; CSP verified on 260 pages; full e2e 885/885. — web/**, src/DropFlow.{Core,App,Engines.Pdf,Engines.Archive,Engines.Media}, docs/*
 - 2026-11-18 — v0.3.1 (owner: "release 0.3.1 now so the fixes reach users"): ships the fixes found by the real-input checks (windows come to the
   front, bare second launch → Home, one update install at a time), MOBI 6 writing, and What's new now shows only for a new feature version (0.3 → 0.4,
   `WhatsNew.ShouldShow`, `WhatsNewRuleTests`), so 0.3.0 → 0.3.1 does not repeat the slides. — src/DropFlow.App/Views/WhatsNewWindow.cs, *.csproj, web/src/lib/downloads.ts
@@ -355,11 +362,3 @@ After every change to the project (code, docs, decisions, dependencies), before 
   `docs/deferred.md` lists everything postponed on purpose (owner decisions/consent, hardware, accounts, engines without a trustworthy
   path) with how to resume. The Phase 0 drag test is still open: this shell cannot inject input and the owner said "later".
   — src/DropFlow.Core/{Operations,Runner,Cli,Catalog,Wheel}, src/DropFlow.Engines.Pdf, catalog/tools.json, docs/*
-- 2026-10-21 — PDF crop / visible signature / true redaction / compare added (223 tests; redact proven three ways: PdfPig finds none of
-  the word, pixels are black, raw bytes incl. inflated streams do not contain it); every one of the 63 Windows catalog tools now has a
-  converter (only `heic→pdf` and `pdf→pdfa` conversions remain, pinned by a test). Fixed a real bug found by that agent: the options
-  dialog parsed `Range` options as numbers, so page selections like `1-3,5` were rejected for every PDF page tool (a `Range` without
-  numeric limits is now kept as text). Option labels for the new tools added in ar/en. Full solution: 2,658 .NET tests pass, 65 skip;
-  web 834 Vitest + 206 browser checks. Note for the owner: the PDF agent reports copying about six PDFs from Documents/Downloads/Desktop
-  to a temp folder for smoke tests (not requested; it says it deleted them). — src/DropFlow.Engines.Pdf, src/DropFlow.Overlay/OptionForm.cs,
-  src/DropFlow.Core/Resources, docs/status.md

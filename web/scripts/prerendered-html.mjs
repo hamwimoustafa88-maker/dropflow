@@ -24,3 +24,13 @@ export function prerenderedHtml(distDir, route) {
   // One file per route; should an earlier build have left another, the newest is the one this build wrote.
   return found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
 }
+
+/** The same for a statically generated route handler (`.body` file), e.g. "/ar/palette.json". */
+export function prerenderedBody(distDir, route) {
+  const plain = join(distDir, "server", "app", `${route.slice(1)}.body`);
+  if (existsSync(plain)) return plain;
+  const cacheDir = join(distDir, "server", "route-cache");
+  const suffix = `/$${route}.body`;
+  const found = walk(cacheDir).filter((f) => ("/" + relative(cacheDir, f).split(sep).join("/")).endsWith(suffix));
+  return found.sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+}

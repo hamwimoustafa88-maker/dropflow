@@ -18,11 +18,12 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   );
 }
 
-export function Logo() {
+/** `compact`: in headers the word hides on phones (the link around it is named), leaving room for search and settings. */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2.5 font-bold tracking-tight text-lg">
       <LogoMark />
-      <span>DropFlow</span>
+      <span className={compact ? "hidden min-[440px]:inline" : undefined}>DropFlow</span>
     </span>
   );
 }

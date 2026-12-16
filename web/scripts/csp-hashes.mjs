@@ -22,7 +22,9 @@ const PAIR_PAGES = JSON.parse(readFileSync(join(process.cwd(), "src", "data", "p
 // The utility pages (src/data/utilities/*.json, one file per group) and their hub.
 const UTILITY_DIR = join(process.cwd(), "src", "data", "utilities");
 const UTILITY_PAGES = ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(join(UTILITY_DIR, f), "utf8")).map((u) => `/tools/${u.slug}`))];
-const ROUTES = ["ar", "en"].flatMap((l) => [`/${l}`, `/${l}/privacy`, `/${l}/terms`, `/${l}/cli`, ...PAIR_PAGES.map((p) => `/${l}${p}`), ...UTILITY_PAGES.map((p) => `/${l}${p}`), `/${l}/app`]);
+// Settings, guides and the comparison page.
+const SITE_PAGES = JSON.parse(readFileSync(join(process.cwd(), "src", "data", "site-pages.json"), "utf8")).pages;
+const ROUTES = ["ar", "en"].flatMap((l) => [`/${l}`, `/${l}/privacy`, `/${l}/terms`, `/${l}/cli`, ...SITE_PAGES.map((p) => `/${l}${p}`), ...PAIR_PAGES.map((p) => `/${l}${p}`), ...UTILITY_PAGES.map((p) => `/${l}${p}`), `/${l}/app`]);
 const REQUIRE = process.env.CSP_REQUIRE_HASHES === "1" || process.env.VERCEL === "1";
 
 /** Hashes of the executable inline scripts of one prerendered page (JSON-LD data blocks are not scripts to CSP). */

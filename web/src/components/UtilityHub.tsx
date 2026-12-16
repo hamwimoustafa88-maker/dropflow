@@ -1,8 +1,12 @@
 "use client";
 // SPDX-License-Identifier: GPL-3.0-or-later
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import type { PaletteEntry } from "@/lib/palette";
 import { matches, type HubItem } from "@/lib/search";
+import { FavoriteStar } from "./FavoriteStar";
+import { usePaletteIndex, usePrefs } from "./site-hooks";
 
 export type { HubItem };
 
@@ -18,6 +22,22 @@ export function UtilityHub({
 }) {
   const [query, setQuery] = useState("");
   const shown = useMemo(() => items.filter((i) => matches(i, query)), [items, query]);
+  const locale = useLocale();
+  const tf = useTranslations("ux.fav");
+  const prefs = usePrefs();
+  // Favourites and recents: utilities are named from the props; anything else (web-app tools, pages) from the palette index,
+  // fetched only when such an id is there.
+  const needsIndex = [...prefs.favorites, ...prefs.recent].some((id) => !id.startsWith("util:"));
+  const index = usePaletteIndex(locale, needsIndex);
+  const lookup = useMemo(() => {
+    const m = new Map<string, PaletteEntry>();
+    if (index.status === "ready") for (const e of index.entries) m.set(e.id, e);
+    for (const i of items) m.set(`util:${i.slug}`, { id: `util:${i.slug}`, k: "util", n: i.name, h: `/tools/${i.slug}` });
+    return m;
+  }, [index, items]);
+  const mine = (ids: string[]) => ids.map((id) => lookup.get(id)).filter((e): e is PaletteEntry => !!e);
+  const favorites = mine(prefs.favorites);
+  const recent = mine(prefs.recent.filter((id) => !prefs.favorites.includes(id))).slice(0, 8);
 
   return (
     <>
@@ -38,6 +58,35 @@ export function UtilityHub({
         </Link>
       </div>
       <p className="mt-3 text-sm text-muted">{labels.localOnly}</p>
+      {!query.trim()
+        ? ([
+            ["favorites", tf("favorites"), favorites],
+            ["recent", tf("recent"), recent],
+          ] as const).map(([key, title, list]) =>
+            list.length ? (
+              <section key={key} className="mt-10" aria-labelledby={`mine-${key}`} data-testid={`hub-${key}`}>
+                <h2 id={`mine-${key}`} className="text-2xl font-bold tracking-tight">{title}</h2>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {list.map((e) => (
+                    <li key={e.id} className="flex items-center gap-1 rounded-full border border-border bg-surface ps-1" data-testid="hub-mine-item" data-id={e.id}>
+                      {e.k === "util" ? (
+                        <Link href={e.h} prefetch={false} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold hover:text-primary">
+                          {e.n}
+                        </Link>
+                      ) : (
+                        // Web-app links load the app page itself (its own security policy), not a client-side transition.
+                        <a href={`/${locale}${e.h === "/" ? "" : e.h}`} className="inline-flex min-h-11 items-center rounded-full px-3 text-sm font-semibold hover:text-primary">
+                          {e.n}
+                        </a>
+                      )}
+                      {key === "favorites" ? <FavoriteStar id={e.id} name={e.n} className="border-0 bg-transparent" /> : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null,
+          )
+        : null}
       {shown.length === 0 ? <p className="mt-10 text-muted" data-testid="utility-none">{labels.none}</p> : null}
       {categories.map((c) => {
         const list = shown.filter((i) => i.category === c.id);

@@ -27,6 +27,8 @@ function code(text: string): string {
 
 /** The ONLY module allowed to make a network request: it downloads the file at an address the user gave. */
 const LINK_MODULE = "src/engine/lib/fetch-link.ts";
+/** Reads the Ctrl+K palette's static index from THIS site (/<locale>/palette.json): a same-origin GET with no body, pinned below. */
+const PALETTE_MODULE = "src/components/site-hooks.ts";
 
 const FORBIDDEN: [string, RegExp][] = [
   ["fetch()", /\bfetch\s*\(/],
@@ -42,6 +44,13 @@ const FORBIDDEN: [string, RegExp][] = [
 ];
 
 describe("no code path uploads user data", () => {
+  it("the palette module only GETs its own static index, same origin, no body", () => {
+    const src = code(files.find((f) => f.path === PALETTE_MODULE)!.text);
+    const calls = [...src.matchAll(/\bfetch\s*\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(calls).toEqual(['`/${locale}/palette.json`, { credentials: "same-origin" }']);
+    expect(src).not.toMatch(/method|body\s*:/);
+  });
+
   it("scans a meaningful amount of source", () => {
     expect(files.length).toBeGreaterThan(60);
   });
@@ -49,7 +58,7 @@ describe("no code path uploads user data", () => {
   for (const [name, re] of FORBIDDEN) {
     it(`app source contains no ${name}`, () => {
       // The one exception: fetch() in the "drop a link" module, checked line by line in the next test.
-      const hits = files.filter((f) => re.test(code(f.text)) && !(name === "fetch()" && f.path === LINK_MODULE)).map((f) => f.path);
+      const hits = files.filter((f) => re.test(code(f.text)) && !(name === "fetch()" && (f.path === LINK_MODULE || f.path === PALETTE_MODULE))).map((f) => f.path);
       expect(hits).toEqual([]);
     });
   }

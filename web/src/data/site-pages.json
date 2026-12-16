@@ -1,0 +1,4 @@
+{
+  "//": "Static pages besides the landing, legal, CLI, popular-conversion and utility pages. Read by next.config.ts (CSP hashes), scripts/csp-hashes.mjs, src/lib/seo.ts (sitemap) and the e2e.",
+  "pages": ["/settings", "/guides/verify-no-upload", "/guides/install-offline", "/compare/local-vs-cloud"]
+}

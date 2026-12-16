@@ -360,7 +360,8 @@
     },
     "invoice-generator": {
       "name": "Invoice generator",
-      "description": "Description",
+      "description": "Arabic or English invoices with tax lines and a logo. Save as PDF from your browser; the draft stays on this device.",
+      "itemDescription": "Description",
       "docTitle": "Invoice",
       "draftNote": "Your draft is saved in this browser only, so you can come back to it. Clear it when you are done on a shared computer.",
       "currency": "Currency",
@@ -432,7 +433,8 @@
     },
     "receipt-generator": {
       "name": "Receipt generator",
-      "description": "Description",
+      "description": "Payment receipts in Arabic or English, ready to print or save as PDF. Nothing is uploaded.",
+      "itemDescription": "Description",
       "docTitle": "Receipt",
       "draftNote": "Your draft is saved in this browser only, so you can come back to it. Clear it when you are done on a shared computer.",
       "currency": "Currency",
@@ -504,7 +506,8 @@
     },
     "quote-generator": {
       "name": "Quote generator",
-      "description": "Description",
+      "description": "Price quotes in Arabic or English with discounts and tax. Save as PDF from your browser.",
+      "itemDescription": "Description",
       "docTitle": "Quotation",
       "draftNote": "Your draft is saved in this browser only, so you can come back to it. Clear it when you are done on a shared computer.",
       "currency": "Currency",

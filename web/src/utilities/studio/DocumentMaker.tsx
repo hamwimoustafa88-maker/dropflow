@@ -132,7 +132,7 @@ export default function DocumentMaker({ kind }: { kind: DocKind }) {
         <ol className="mt-2 grid gap-3">
           {d.lines.map((l, i) => (
             <li key={i} className="grid items-end gap-2 rounded-2xl border border-border p-3 sm:grid-cols-[1fr_5rem_7rem_5rem_auto]">
-              <TextField label={t("description")} value={l.description} onChange={(v) => setLine(i, { description: v })} dir="auto" testId={`doc-desc-${i}`} />
+              <TextField label={t("itemDescription")} value={l.description} onChange={(v) => setLine(i, { description: v })} dir="auto" testId={`doc-desc-${i}`} />
               <NumberField label={t("qty")} value={l.qty} min={0} onChange={(n) => setLine(i, { qty: n })} testId={`doc-qty-${i}`} />
               <NumberField label={t("price")} value={l.price} min={0} onChange={(n) => setLine(i, { price: n })} testId={`doc-price-${i}`} />
               <NumberField label={t("lineDiscount")} value={l.discount} min={0} max={100} onChange={(n) => setLine(i, { discount: n })} suffix="%" />
@@ -233,7 +233,7 @@ export default function DocumentMaker({ kind }: { kind: DocKind }) {
         <table className="mt-8 w-full text-sm" data-testid="doc-table">
           <thead>
             <tr className="border-b-2 border-border">
-              <th className="py-2 text-start">{t("description")}</th>
+              <th className="py-2 text-start">{t("itemDescription")}</th>
               <th className="py-2 text-end">{t("qty")}</th>
               <th className="py-2 text-end">{t("price")}</th>
               <th className="py-2 text-end">{t("amount")}</th>

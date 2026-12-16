@@ -1,5 +1,6 @@
 import { sleep } from "../cdp.mjs";
 import { check, section } from "../helpers.mjs";
+import { utilitiesDev } from "./utilities-dev.mjs";
 
 // Utilities (/tools): the hub lists every tool and filters as you type; each tool page runs in the browser with no request
 // to another origin. Groups add their own checks below (one function per tool or per group).
@@ -37,4 +38,6 @@ export async function utilities({ b, base }) {
     const foreign = b.requests.slice(before).map((r) => r.url).filter((u) => !u.startsWith(base) && !u.startsWith("data:") && !u.startsWith("blob:"));
     check("no request to another origin from the tool page", foreign.length === 0, JSON.stringify(foreign.slice(0, 3)));
   });
+
+  await utilitiesDev({ b, base });
 }

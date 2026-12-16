@@ -1,5 +1,6 @@
 using DropFlow.Core.Operations;
 using DropFlow.Engines.Pdf.Books;
+using DropFlow.Engines.Pdf.Cad;
 using DropFlow.Engines.Pdf.Infrastructure;
 using DropFlow.Engines.Pdf.Office;
 using DropFlow.Engines.Pdf.Rendering;
@@ -50,6 +51,7 @@ public static class PdfModule
             .. BookTools.Specs(),
             .. ComicTools.Specs(),
             .. MacroTools.Specs(),
+            .. CadTools.Specs(),
         ]),
         new SpecConverter(EngineId.Qpdf, new QpdfTools(engines, runner).Specs()),
         .. htmlRenderer is null ? [] : new IConverter[] { new SpecConverter(EngineId.None, [.. new BrowserDocumentTools(htmlRenderer).Specs(), .. new SvgPdf(htmlRenderer).Specs()]) },

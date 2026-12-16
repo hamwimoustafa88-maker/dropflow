@@ -24,6 +24,8 @@ export interface CatalogTool {
   platforms: Platform[];
   phase: number;
   multi?: boolean;
+  minFiles?: number;
+  maxFiles?: number;
 }
 
 interface CatalogFile {

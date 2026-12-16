@@ -27,7 +27,8 @@ public sealed record CatalogTool(
     string? Tg = null,
     int? MinFiles = null,
     int? MaxFiles = null,
-    IReadOnlyList<string>? AlsoIn = null)
+    IReadOnlyList<string>? AlsoIn = null,
+    bool Folder = false)
 {
     public string Name(string language) => language == "ar" ? Ar : En;
 
@@ -46,6 +47,13 @@ public sealed record CatalogTool(
 
     /// <summary>The most files the tool accepts, or null for no limit ("Compare PDFs" takes exactly two).</summary>
     public bool Accepts(int fileCount) => fileCount >= MinimumFiles && (MaxFiles is not { } max || fileCount <= max);
+
+    /// <summary>
+    /// Like <see cref="Accepts(int)"/>, but a tool marked <c>"folder": true</c> in the catalog ("Find duplicate files") also takes a single
+    /// folder: one folder holds many files.
+    /// </summary>
+    public bool Accepts(int fileCount, bool hasFolder) =>
+        Accepts(fileCount) || (Folder && hasFolder && fileCount >= 1 && (MaxFiles is not { } max || fileCount <= max));
 }
 
 /// <summary>The parsed catalog/tools.json. Immutable after load.</summary>
@@ -54,7 +62,7 @@ public sealed class ToolCatalog
     // Which category wins when an extension appears in several (e.g. "gif" is both an image and a video input). "data" comes before
     // "spreadsheet" so a JSON file gets the data wheel (YAML, XML, JSON Lines...) while CSV and TSV stay spreadsheets.
     private static readonly string[] Priority =
-        ["image", "audio", "video", "pdf", "document", "slides", "data", "spreadsheet", "epub", "comic", "subtitle", "archive", "font"];
+        ["image", "audio", "video", "pdf", "document", "slides", "data", "spreadsheet", "epub", "comic", "subtitle", "archive", "font", "cad"];
 
     private readonly Dictionary<string, CatalogCategory> _categories;
     private readonly Dictionary<string, string> _extensionToCategory = new(StringComparer.OrdinalIgnoreCase);

@@ -59,7 +59,7 @@ describe("wheel builder with the real registry", () => {
     expect(ops(two.tools)).toContain("img.to-pdf");
     const mixed = buildWheels([f("a.png"), f("b.pdf")], registry, NO_ACTIONS);
     expect(mixed.convert).toEqual([]);
-    expect(ops(mixed.tools)).toEqual(["arc.zip", "gen.rename", "gen.hash", "gen.base64"]); // rename: 2+ files
+    expect(ops(mixed.tools)).toEqual(["arc.zip", "gen.rename", "gen.hash", "gen.base64", "gen.inspect", "gen.duplicates"]); // rename, duplicates: 2+ files
   });
 
   it("e-books, comics and fonts: what the browser writes is on the wheel, the rest is named in the Windows-app hint", async () => {
@@ -130,7 +130,7 @@ describe("wheel builder with the real registry", () => {
   it("unknown extension (docx): no convert wheel, only generic tools", () => {
     const w = buildWheels([f("letter.docx")], registry, NO_ACTIONS);
     expect(w.convert).toEqual([]);
-    expect(ops(w.tools)).toEqual(["arc.zip", "gen.hash", "gen.base64"]);
+    expect(ops(w.tools)).toEqual(["arc.zip", "gen.hash", "gen.base64", "gen.inspect"]);
   });
 
   it("jpeg alias is treated as jpg", () => {

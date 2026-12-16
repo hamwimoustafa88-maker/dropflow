@@ -1,0 +1,27 @@
+DropFlow — الملفات المكررة
+========================================
+الملفات المفحوصة: 1,234، حجمها الكلي 5,678,901 بايت (5.4 MB) (المجلدات المختارة: 2، الملفات المختارة: 3)
+مجموعات الملفات المتطابقة: 3 (عدد الملفات فيها: 7). الاحتفاظ بنسخة واحدة من كل مجموعة يوفّر 6,020 بايت (5.9 KB).
+ملفات فارغة لم تُحسب: 1 (كل الملفات الفارغة متطابقة).
+لم يحذف DropFlow أي ملف ولم ينقله ولم يغيّره. أنت من يقرّر أيّ النسخ تُحذف.
+
+المجموعة 1: 2 ملفات متطابقة، حجم كلٍّ منها 5,000 بايت (4.9 KB)
+SHA-256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  صور/عطلة (2).png
+  صور/عطلة.png
+
+المجموعة 2: 2 ملفات متطابقة، حجم كلٍّ منها 1,000 بايت
+SHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  C:\pics\a.jpg
+  C:\pics\b.jpg
+
+المجموعة 3: 3 ملفات متطابقة، حجم كلٍّ منها 10 بايت
+SHA-256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  =evil,name.txt
+  copy of notes.txt
+  notes.txt
+
+ملفات تعذّرت قراءتها: 1
+  C:\locked.db
+
+أُعدّ هذا التقرير بواسطة DropFlow على هذا الجهاز، ولم يُرفع أي شيء.

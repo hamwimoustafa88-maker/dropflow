@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -48,6 +48,18 @@ const SITE_CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Utility pages (/tools/*) play sounds and recordings made in the page (blob: URLs), so they also allow media-src blob:.
+const TOOLS_CSP = `${SITE_CSP}; media-src 'self' blob:`;
+
+// The few utilities that need a device ask the browser for it only after a button press; their pages alone may do so
+// (every other page keeps camera=(), microphone=(), geolocation=()). display-capture is the screen recorder's share.
+const DEVICE_PAGES: Record<string, string> = {
+  "audio-recorder": "camera=(), microphone=(self), geolocation=(), browsing-topics=()",
+  "screen-recorder": "camera=(), microphone=(self), display-capture=(self), geolocation=(), browsing-topics=()",
+  "webcam-snapshot": "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
+  "prayer-times": "camera=(), microphone=(), geolocation=(self), browsing-topics=()",
+};
+
 // The site's own origin: replaces the CDN's default `Access-Control-Allow-Origin: *` (nothing here is meant for other sites).
 const ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://dropflow.scouthub.dev").replace(/\/+$/, "");
 
@@ -71,7 +83,15 @@ const SECURITY_HEADERS = [
 const LOCALES = ["ar", "en"];
 const PAIRS_FILE = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "pairs.json") : "", join(process.cwd(), "src", "data", "pairs.json"), join(process.cwd(), "web", "src", "data", "pairs.json")].find((f) => f && existsSync(f));
 const PAIR_PAGES: string[] = PAIRS_FILE ? (JSON.parse(readFileSync(PAIRS_FILE, "utf8")).pairs as { slug: string }[]).map((p) => `/convert/${p.slug}`) : [];
-const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...PAIR_PAGES];
+// The utility pages (/tools and /tools/<slug>) from src/data/utilities/*.json, found next to this file like pairs.json.
+const UTILITY_DIR = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "utilities") : "", join(process.cwd(), "src", "data", "utilities"), join(process.cwd(), "web", "src", "data", "utilities")].find((d) => d && existsSync(d));
+const UTILITY_PAGES: string[] = UTILITY_DIR
+  ? ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => (JSON.parse(readFileSync(join(UTILITY_DIR, f), "utf8")) as { slug: string }[]).map((u) => `/tools/${u.slug}`))]
+  : [];
+// Settings, guides and the comparison page (src/data/site-pages.json).
+const SITE_PAGES_FILE = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "site-pages.json") : "", join(process.cwd(), "src", "data", "site-pages.json"), join(process.cwd(), "web", "src", "data", "site-pages.json")].find((f) => f && existsSync(f));
+const SITE_PAGES: string[] = SITE_PAGES_FILE ? (JSON.parse(readFileSync(SITE_PAGES_FILE, "utf8")).pages as string[]) : [];
+const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...SITE_PAGES, ...PAIR_PAGES, ...UTILITY_PAGES];
 // Looked up next to this file first: a build tool may evaluate the config with another working directory (Vercel did).
 const HASH_FILE = [
   typeof __dirname !== "undefined" ? join(__dirname, "csp-hashes.json") : "",
@@ -113,6 +133,7 @@ const nextConfig: NextConfig = {
     // Later entries override earlier ones for the same header, so the strict /app policy below wins over the site policy.
     return [
       { source: "/:path*", headers: [...SECURITY_HEADERS, ...(isProd ? [{ key: "Content-Security-Policy", value: SITE_CSP }] : [])] },
+      ...Object.entries(DEVICE_PAGES).map(([slug, value]) => ({ source: `/:locale(ar|en)/tools/${slug}`, headers: [{ key: "Permissions-Policy", value }] })),
       {
         source: "/sw.js",
         headers: [
@@ -130,7 +151,7 @@ const nextConfig: NextConfig = {
             ...LOCALES.flatMap((locale) => [
               ...HASHED_PAGES.map((page) => ({
                 source: `/${locale}${page}`,
-                headers: [{ key: "Content-Security-Policy", value: withHashes(SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
+                headers: [{ key: "Content-Security-Policy", value: withHashes(page.startsWith("/tools/") ? TOOLS_CSP : SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
               })),
               {
                 source: `/${locale}/app`,

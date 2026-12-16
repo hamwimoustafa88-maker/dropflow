@@ -6,7 +6,15 @@ import { GitHubLink } from "@/components/GitHubLink";
 import { Logo } from "@/components/Logo";
 import { Link } from "@/i18n/navigation";
 import { capsVersion, getMediaCaps, subscribeCaps } from "@/engine/caps";
-import { categoryForExtension } from "@/engine/catalog-web";
+import { categoryById, categoryForExtension, formatLabel, opKey } from "@/engine/catalog-web";
+import { CHOOSE_TOOL_EVENT, PaletteButton } from "@/components/CommandPalette";
+import { FavoriteStar, StarIcon } from "@/components/FavoriteStar";
+import { GearIcon, iconButton } from "@/components/HeaderExtras";
+import { NetBadge } from "@/components/NetBadge";
+import { usePrefs } from "@/components/site-hooks";
+import { HANDOFF_PARAM, takeStagedFiles } from "@/lib/handoff";
+import { appEntryId, parseAppTool } from "@/lib/palette";
+import { addRecent } from "@/lib/prefs";
 import { ensureImageCaps } from "@/engine/converters/images";
 import { loadMediaCaps } from "@/engine/converters/media";
 import { getSession, serverSnapshot } from "@/engine/app-session";
@@ -87,8 +95,10 @@ function CloseIcon() {
 export function AppShell() {
   const t = useTranslations("app");
   const tc = useTranslations("common");
+  const tu = useTranslations("ux");
   const locale = useLocale();
   const pwa = usePwa();
+  const prefs = usePrefs();
 
   // ---- engine state -------------------------------------------------------------------------------------------
   const session = useMemo(() => (typeof window === "undefined" ? null : getSession()), []);
@@ -106,6 +116,8 @@ export function AppShell() {
   const [adding, setAdding] = useState(false);
   const [drag, setDrag] = useState<{ kind: WheelKind } | null>(null);
   const [toast, setToast] = useState("");
+  // A tool chosen before the files (from the Ctrl+K palette, a favourite, /app?tool=…): it runs as soon as files arrive.
+  const [chosen, setChosen] = useState<{ tool: string; cat?: string } | null>(null);
   const [focusToken, setFocusToken] = useState(0);
   const bigMb = useSyncExternalStore(subscribeLimit, readLimit, () => DEFAULT_LIMIT_MB);
   const [engineFailed, setEngineFailed] = useState(false);
@@ -214,6 +226,33 @@ export function AppShell() {
   useEffect(() => {
     addRef.current = addFiles;
   }, [addFiles]);
+
+  const filesNow = useRef(0);
+  useEffect(() => {
+    filesNow.current = files.length;
+  }, [files]);
+  // /app?tool=<operation>[&cat=<category>] picks a tool; /app?handoff=1 takes files dropped on the landing page (IndexedDB in
+  // this browser, deleted at once). The address is cleaned so a reload does neither twice.
+  useEffect(() => {
+    const pick = parseAppTool(window.location.search);
+    const handoff = new URLSearchParams(window.location.search).get(HANDOFF_PARAM) === "1";
+    if (pick || handoff) window.history.replaceState(null, "", window.location.pathname);
+    if (pick) void Promise.resolve().then(() => setChosen(pick));
+    if (handoff)
+      takeStagedFiles().then(
+        (list) => list.length && addRef.current(list, null),
+        () => undefined,
+      );
+    const onChoose = (e: Event) => {
+      const next = parseAppTool(String((e as CustomEvent<string>).detail ?? ""));
+      if (!next) return;
+      setChosen(next);
+      // Picked with Enter or a click: still a user gesture, so the file chooser may open right away when no file is here yet.
+      if (filesNow.current === 0) inputRef.current?.click();
+    };
+    window.addEventListener(CHOOSE_TOOL_EVENT, onChoose);
+    return () => window.removeEventListener(CHOOSE_TOOL_EVENT, onChoose);
+  }, []);
 
   const getLink = useCallback(
     async (raw: string, kind: WheelKind | null) => {
@@ -398,7 +437,8 @@ export function AppShell() {
 
   const start = useCallback(
     (wedge: Wedge, options: OptionValues) => {
-      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi });
+      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi, locale });
+      addRecent(appEntryId(wedge.operation, categoryForExtension(extensionOf(files[0]?.name ?? ""))?.id));
       setPending(null);
       setFocusToken((n) => n + 1);
       // On narrow screens the activity list sits below the wheel: bring it into view (no-op when already visible).
@@ -406,7 +446,7 @@ export function AppShell() {
         activityRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
       );
     },
-    [session, files],
+    [session, files, locale],
   );
 
   const runAction = useCallback(
@@ -486,6 +526,57 @@ export function AppShell() {
     [activeKind, category, runWedge, say, t, labelOf],
   );
 
+  // ---- a tool chosen before the files ------------------------------------------------------------------------
+  const catName = useCallback((id?: string) => {
+    const c = id ? categoryById(id) : undefined;
+    return c ? (locale === "ar" ? c.ar : c.en) : undefined;
+  }, [locale]);
+  /** Name of a palette id of the web app ("tool:img.compress", "conv:image:png"); null for other kinds. */
+  const nameOfId = useCallback(
+    (id: string): string | null => {
+      if (id.startsWith("tool:")) {
+        const key = `ops.${opKey(id.slice(5))}`;
+        return t.has(key as never) ? t(key as never) : null;
+      }
+      const m = /^conv:([a-z]+):([a-z0-9]+)$/.exec(id);
+      if (!m) return null;
+      const what = catName(m[1]);
+      return what ? tu("chosen.convert", { what, to: formatLabel(m[2]) }) : `→ ${formatLabel(m[2])}`;
+    },
+    [t, tu, catName],
+  );
+  const chosenId = chosen ? appEntryId(chosen.tool, chosen.cat) : "";
+  const chosenName = chosen ? (nameOfId(chosenId) ?? chosen.tool) : "";
+  const chosenAccept = chosen?.cat ? categoryById(chosen.cat)?.inputs.map((e) => `.${e}`).join(",") : undefined;
+  const applying = useRef(false);
+  useEffect(() => {
+    if (!chosen || files.length === 0 || engineLoading || applying.current) return;
+    applying.current = true;
+    const wedge = [...built.convert, ...built.tools].find((w) => w.operation === chosen.tool);
+    const name = chosenName;
+    void Promise.resolve().then(() => {
+      applying.current = false;
+      setChosen(null);
+      if (wedge) runWedge(wedge);
+      else say(tu("chosen.unsupported", { name }));
+    });
+  }, [chosen, files, engineLoading, built, runWedge, say, tu, chosenName]);
+  /** Favourites and recents of the web app, for the drop zone. */
+  const mine = useMemo(() => {
+    const pick = (ids: string[]) =>
+      ids
+        .filter((id) => id.startsWith("tool:") || id.startsWith("conv:"))
+        .map((id) => ({ id, name: nameOfId(id) }))
+        .filter((x): x is { id: string; name: string } => !!x.name)
+        .slice(0, 6);
+    return { favorites: pick(prefs.favorites), recent: pick(prefs.recent.filter((id) => !prefs.favorites.includes(id))) };
+  }, [prefs, nameOfId]);
+  const chooseId = (id: string) => {
+    const m = /^conv:([a-z]+):([a-z0-9]+)$/.exec(id);
+    setChosen(m ? { tool: `convert:${m[2]}`, cat: m[1] } : { tool: id.slice(5) });
+    inputRef.current?.click();
+  };
+
   const pickFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = [...(e.target.files ?? [])];
     e.target.value = ""; // allow picking the same file again later
@@ -530,7 +621,7 @@ export function AppShell() {
       <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/70 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <a href={`/${locale}`} aria-label={t("home")} className="rounded-lg">
-            <Logo />
+            <Logo compact />
           </a>
           <div className="flex items-center gap-2">
             {!pwa.online ? (
@@ -543,6 +634,13 @@ export function AppShell() {
                 {t("offline.update")}
               </button>
             ) : null}
+            <a href={`/${locale}/tools`} data-testid="nav-tools" className="hidden min-h-11 items-center rounded-full px-2 text-sm font-semibold text-muted transition-colors duration-200 hover:text-fg sm:inline-flex">
+              {tu("tools")}
+            </a>
+            <PaletteButton />
+            <a href={`/${locale}/settings`} aria-label={tu("settings")} title={tu("settings")} data-testid="nav-settings" className={`${iconButton} hidden sm:inline-flex`}>
+              <GearIcon />
+            </a>
             <GitHubLink />
             <nav aria-label={tc("language")} className="inline-flex rounded-full border border-border bg-surface p-0.5">
               {(["ar", "en"] as const).map((l) => (
@@ -564,6 +662,25 @@ export function AppShell() {
 
       <main id="app-main" className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6" tabIndex={-1}>
         <h1 className="sr-only">{t("meta.title")}</h1>
+        <div className="mb-4 flex justify-end">
+          <NetBadge />
+        </div>
+
+        {chosen ? (
+          <div data-testid="chosen-tool" className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-2xl border border-primary/40 bg-primary-soft px-4 py-3">
+            <span className="text-sm text-muted">{tu("chosen.label")}</span>
+            <strong data-testid="chosen-name" dir="auto">
+              {chosenName}
+            </strong>
+            <FavoriteStar id={chosenId} name={chosenName} />
+            <button type="button" onClick={() => inputRef.current?.click()} data-testid="chosen-pick" className="btn-primary min-h-11 rounded-full px-5 text-sm font-bold">
+              {tu("chosen.pick")}
+            </button>
+            <button type="button" onClick={() => setChosen(null)} data-testid="chosen-cancel" className="min-h-11 rounded-full px-3 text-sm font-semibold text-muted hover:text-fg">
+              {tu("chosen.cancel")}
+            </button>
+          </div>
+        ) : null}
 
         {link || linkError ? (
           <div role="status" aria-live="polite" data-testid="link-status" className="mx-auto mb-4 flex max-w-2xl flex-wrap items-center justify-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-sm">
@@ -662,6 +779,25 @@ export function AppShell() {
                 </li>
               ))}
             </ul>
+            {(["favorites", "recent"] as const).map((key) =>
+              mine[key].length ? (
+                <div key={key} className="grid justify-items-center gap-2" data-testid={`app-${key}`}>
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-muted">
+                    {key === "favorites" ? <StarIcon on className="size-4 text-primary" /> : null}
+                    {tu(`fav.${key}`)}
+                  </p>
+                  <ul className="flex flex-wrap justify-center gap-2">
+                    {mine[key].map((x) => (
+                      <li key={x.id}>
+                        <button type="button" onClick={() => chooseId(x.id)} data-id={x.id} data-testid="app-mine-item" className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-semibold hover:border-primary hover:text-primary" dir="auto">
+                          {x.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null,
+            )}
             <p className="flex items-center gap-2 text-sm font-medium text-muted">
               <svg viewBox="0 0 24 24" className="size-4 text-ok" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <rect x="4" y="11" width="16" height="10" rx="2" />
@@ -723,6 +859,7 @@ export function AppShell() {
                     title={labelOf(pending)}
                     options={pendingConverter.options(pending.operation)}
                     warning={pendingConverter.warning?.(pending.operation)}
+                    aside={<FavoriteStar id={appEntryId(pending.operation, categoryForExtension(extensionOf(files[0]?.name ?? ""))?.id)} name={labelOf(pending)} />}
                     onRun={(values) => {
                       if (pendingConverter.warning?.(pending.operation)) pendingConverter.acknowledgeWarning?.(pending.operation);
                       start(pending, values);
@@ -904,7 +1041,7 @@ export function AppShell() {
         <SiteCredit className="border-t border-border/70 px-4 py-3 sm:px-6" />
       </footer>
 
-      <input ref={inputRef} type="file" multiple hidden onChange={pickFiles} data-testid="file-input" aria-label={t("drop.choose")} />
+      <input ref={inputRef} type="file" multiple hidden accept={chosenAccept} onChange={pickFiles} data-testid="file-input" aria-label={t("drop.choose")} />
       {drag ? <DropOverlay kind={drag.kind} /> : null}
       <div aria-live="polite" role="status" className="sr-only" data-testid="live">
         {toast}

@@ -69,6 +69,9 @@ internal sealed class CropTool() : ImageTool("img.crop")
 /// <summary>
 /// <c>img.resize</c> — Options: <c>percent</c> (1-400) or <c>width</c>/<c>height</c> in pixels; <c>keepAspect</c> (default true);
 /// <c>noUpscale</c> (default true: never enlarge a picture past its original size when a pixel size is given).
+/// <c>fit</c> when both width and height are given: <c>inside</c> (default: fit inside the box), <c>cover</c> (fill the box exactly, cropping
+/// the overflow from the centre) or <c>pad</c> (fit inside and fill the rest with <c>background</c>, a colour or "transparent"). Cover and pad
+/// always give exactly width × height, enlarging when needed (the social-media size presets use them).
 /// </summary>
 internal sealed class ResizeTool() : ImageTool("img.resize")
 {
@@ -79,7 +82,11 @@ internal sealed class ResizeTool() : ImageTool("img.resize")
         new("height", ToolOptionKind.Number, 0d, Min: 0),
         new("keepAspect", ToolOptionKind.Bool, true),
         new("noUpscale", ToolOptionKind.Bool, true),
+        new("fit", ToolOptionKind.Choice, "inside", FitChoices),
+        new("background", ToolOptionKind.Text, "#ffffff"),
     ];
+
+    public static readonly string[] FitChoices = ["inside", "cover", "pad"];
 
     /// <summary>Target size for the given options (pure, tested without images).</summary>
     public static (uint W, uint H) TargetSize(uint width, uint height, double percent, int w, int h, bool keepAspect, bool noUpscale)
@@ -115,6 +122,11 @@ internal sealed class ResizeTool() : ImageTool("img.resize")
     {
         note = null;
         using var image = ImageIo.Read(input);
+        var fit = (job.GetString("fit") ?? "inside").Trim().ToLowerInvariant();
+        if (!FitChoices.Contains(fit)) throw new ArgumentException($"Unknown fit '{fit}'. Use inside, cover or pad.");
+        int boxW = job.GetInt("width"), boxH = job.GetInt("height");
+        if (fit != "inside" && boxW > 0 && boxH > 0) return [FillBox(image, input, job, fit, (uint)boxW, (uint)boxH)];
+
         var (tw, th) = TargetSize(image.Width, image.Height, job.GetDouble("percent", 50), job.GetInt("width"), job.GetInt("height"),
             job.GetBool("keepAspect", true), job.GetBool("noUpscale", true));
 
@@ -126,5 +138,41 @@ internal sealed class ResizeTool() : ImageTool("img.resize")
         image.Resize(new MagickGeometry(tw, th) { IgnoreAspectRatio = true });
         var ext = ImageIo.EditedExtension(input);
         return [ImageIo.Save(image, ImageIo.OutputFor(input, ext, "resized", job.OutputDirectory), ext, 92)];
+    }
+
+    /// <summary>Scale (cover) or fit-and-pad (pad) so the picture is exactly <paramref name="w"/> × <paramref name="h"/>.</summary>
+    public static (uint W, uint H, int X, int Y) BoxPlan(uint width, uint height, uint w, uint h, bool cover)
+    {
+        var scale = cover ? Math.Max((double)w / width, (double)h / height) : Math.Min((double)w / width, (double)h / height);
+        var sw = (uint)Math.Max(1, Math.Round(width * scale));
+        var sh = (uint)Math.Max(1, Math.Round(height * scale));
+        if (cover) { sw = Math.Max(sw, w); sh = Math.Max(sh, h); }
+        else { sw = Math.Min(sw, w); sh = Math.Min(sh, h); }
+        return (sw, sh, (int)(cover ? (sw - w) / 2 : (w - sw) / 2), (int)(cover ? (sh - h) / 2 : (h - sh) / 2));
+    }
+
+    private static string FillBox(MagickImage image, string input, ConversionJob job, string fit, uint w, uint h)
+    {
+        image.AutoOrient();
+        var cover = fit == "cover";
+        var (sw, sh, x, y) = BoxPlan(image.Width, image.Height, w, h, cover);
+        image.Resize(new MagickGeometry(sw, sh) { IgnoreAspectRatio = true });
+        var ext = ImageIo.EditedExtension(input);
+        if (cover)
+        {
+            image.Crop(new MagickGeometry(x, y, w, h));
+            image.ResetPage();
+        }
+        else
+        {
+            var text = (job.GetString("background") ?? "#ffffff").Trim();
+            MagickColor color;
+            try { color = text.Equals("transparent", StringComparison.OrdinalIgnoreCase) ? MagickColors.Transparent : new MagickColor(text); }
+            catch (Exception ex) when (ex is ArgumentException or MagickException) { throw new ArgumentException($"'{text}' is not a colour."); }
+            using var canvas = new MagickImage(color, w, h);
+            canvas.Composite(image, x, y, CompositeOperator.Over);
+            return ImageIo.Save(canvas, ImageIo.OutputFor(input, ext, "resized", job.OutputDirectory), ext, 92);
+        }
+        return ImageIo.Save(image, ImageIo.OutputFor(input, ext, "resized", job.OutputDirectory), ext, 92);
     }
 }

@@ -15,7 +15,7 @@ export function createRunner(pool: Pick<WorkerPool, "run">): JobRunner {
   return (converter, job, onProgress, signal) => {
     if (runtimeFor(converter, job) === "main") return converter.run(job, onProgress, signal);
     return pool.run(
-      { id: job.id, converterId: converter.id, operation: job.operation, files: job.files, options: job.options },
+      { id: job.id, converterId: converter.id, operation: job.operation, files: job.files, options: job.options, locale: job.locale },
       onProgress,
       signal,
     );

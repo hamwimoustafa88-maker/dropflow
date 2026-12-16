@@ -15,9 +15,11 @@ interface Props {
   warning?: string;
   onRun: (values: OptionValues) => void;
   onCancel: () => void;
+  /** Shown at the end of the title row (the favourite star). */
+  aside?: React.ReactNode;
 }
 
-export function OptionsPanel({ operation, title, options, warning, onRun, onCancel }: Props) {
+export function OptionsPanel({ operation, title, options, warning, onRun, onCancel, aside }: Props) {
   const t = useTranslations("app");
   const formId = useId();
   const [draft, setDraft] = useState<Record<string, string | boolean>>(() => initialDraft(options));
@@ -53,9 +55,12 @@ export function OptionsPanel({ operation, title, options, warning, onRun, onCanc
       data-testid="options-panel"
       className="glass wheel-pop mx-auto mt-4 w-full max-w-md rounded-3xl p-4 shadow-xl shadow-primary/10"
     >
-      <h2 id={`${formId}-heading`} className="text-lg font-bold">
-        {title}
-      </h2>
+      <div className="flex items-center justify-between gap-3">
+        <h2 id={`${formId}-heading`} className="text-lg font-bold">
+          {title}
+        </h2>
+        {aside}
+      </div>
       <div className="mt-3 grid gap-3">
         {options.map((o, idx) => {
           const id = `${formId}-${o.key}`;

@@ -27,6 +27,8 @@ function code(text: string): string {
 
 /** The ONLY module allowed to make a network request: it downloads the file at an address the user gave. */
 const LINK_MODULE = "src/engine/lib/fetch-link.ts";
+/** Reads the Ctrl+K palette's static index from THIS site (/<locale>/palette.json): a same-origin GET with no body, pinned below. */
+const PALETTE_MODULE = "src/components/site-hooks.ts";
 
 const FORBIDDEN: [string, RegExp][] = [
   ["fetch()", /\bfetch\s*\(/],
@@ -42,6 +44,13 @@ const FORBIDDEN: [string, RegExp][] = [
 ];
 
 describe("no code path uploads user data", () => {
+  it("the palette module only GETs its own static index, same origin, no body", () => {
+    const src = code(files.find((f) => f.path === PALETTE_MODULE)!.text);
+    const calls = [...src.matchAll(/\bfetch\s*\(([^)]*)\)/g)].map((m) => m[1]);
+    expect(calls).toEqual(['`/${locale}/palette.json`, { credentials: "same-origin" }']);
+    expect(src).not.toMatch(/method|body\s*:/);
+  });
+
   it("scans a meaningful amount of source", () => {
     expect(files.length).toBeGreaterThan(60);
   });
@@ -49,7 +58,7 @@ describe("no code path uploads user data", () => {
   for (const [name, re] of FORBIDDEN) {
     it(`app source contains no ${name}`, () => {
       // The one exception: fetch() in the "drop a link" module, checked line by line in the next test.
-      const hits = files.filter((f) => re.test(code(f.text)) && !(name === "fetch()" && f.path === LINK_MODULE)).map((f) => f.path);
+      const hits = files.filter((f) => re.test(code(f.text)) && !(name === "fetch()" && (f.path === LINK_MODULE || f.path === PALETTE_MODULE))).map((f) => f.path);
       expect(hits).toEqual([]);
     });
   }
@@ -81,6 +90,9 @@ describe("no code path uploads user data", () => {
       "src/lib/site.ts: https://www.instagram.com/scouthub.lab/",
       "src/lib/site.ts: https://t.me/scouthublab",
       "src/lib/site.ts: https://www.threads.com/@scouthub.lab",
+      // sample text the utilities put in an input box for the visitor to edit (curl builder, URL parser); only written, never fetched
+      "src/utilities/dev/DevReference.tsx: https://api.example.com/v1/files",
+      "src/utilities/dev/Encoders.tsx: https://user@dropflow.scouthub.dev:8443/ar/tools/base64?q=%D9%85%D9%84%D9%81&lang=ar&lang=en#top",
       "src/lib/site.ts: https://www.gnu.org/licenses/gpl-3.0.html", // a link the visitor may click, never fetched
       "src/lib/site.ts: https://wa.me/96181035672", // a link the visitor may click (WhatsApp contact), never fetched
       "src/engine/converters/media-engine.ts: http://localhost", // a base for parsing relative URLs, never fetched
@@ -96,7 +108,12 @@ describe("no code path uploads user data", () => {
       "src/engine/lib/fb2.ts: http://www.gribuser.ru/xml/fictionbook/2.0",
       "src/engine/lib/fb2.ts: http://www.w3.org/1999/xlink",
       "src/engine/lib/zipped-books.ts: http://www.idpf.org/2007/opf",
+      "src/engine/lib/dxf.ts: http://www.w3.org/2000/svg",
       "src/engine/lib/zipped-books.ts: http://purl.org/dc/elements/1.1/",
+      // studio utilities: the SVG namespace name written into generated SVG text, never fetched
+      "src/utilities/studio/css.ts: http://www.w3.org/2000/svg",
+      "src/utilities/studio/SvgDataUri.tsx: http://www.w3.org/2000/svg",
+      "src/engine/lib/barcode.ts: http://www.w3.org/2000/svg",
     ];
     expect([...urls].filter((u) => !allowed.includes(u))).toEqual([]);
   });

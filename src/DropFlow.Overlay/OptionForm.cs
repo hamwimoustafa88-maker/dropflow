@@ -113,8 +113,22 @@ public static class OptionForm
             if (error is not null) errors.Add(new OptionError(option.Key, error));
             else values[option.Key] = value;
         }
+        // A password option named "<key>Confirm" must repeat "<key>" exactly.
+        foreach (var option in options.Where(o => o.Kind == ToolOptionKind.Password && o.Key.EndsWith(ConfirmSuffix, StringComparison.Ordinal)))
+        {
+            var main = option.Key[..^ConfirmSuffix.Length];
+            if (values.TryGetValue(main, out var first) && values.TryGetValue(option.Key, out var second) && !Equals(first, second)
+                && !errors.Any(e => e.Key == option.Key))
+            {
+                values.Remove(option.Key);
+                errors.Add(new OptionError(option.Key, "mismatch"));
+            }
+        }
         return (values, errors);
     }
+
+    /// <summary>Suffix of the "type it again" field of a password.</summary>
+    public const string ConfirmSuffix = "Confirm";
 
     /// <summary>Text to show in an input box for a default value.</summary>
     public static string ToText(object? value) => value switch

@@ -179,12 +179,12 @@ public sealed class WheelBuilder(ToolCatalog catalog, ToolRegistry registry, IEn
 
         // Mixed or unknown files (and folders) have no conversions, but the general tools (hash, ZIP, rename…) still apply.
         if (categories.Count != 1 || categories[0] is null)
-            return new WheelSet([], BuildTools(null, extensions, files.Count, language), actions);
+            return new WheelSet([], BuildTools(null, extensions, files, language), actions);
 
         var category = catalog.Category(categories[0]!)!;
         return new WheelSet(
             BuildConvert(category, extensions),
-            BuildTools(category.Id, extensions, files.Count, language),
+            BuildTools(category.Id, extensions, files, language),
             actions) { Category = category.Id };
     }
 
@@ -207,12 +207,13 @@ public sealed class WheelBuilder(ToolCatalog catalog, ToolRegistry registry, IEn
         return wedges;
     }
 
-    private List<Wedge> BuildTools(string? categoryId, List<string> extensions, int fileCount, string language)
+    private List<Wedge> BuildTools(string? categoryId, List<string> extensions, IReadOnlyList<string> files, string language)
     {
         var wedges = new List<Wedge>();
+        var hasFolder = files.Any(Directory.Exists);
         foreach (var tool in catalog.Tools.Where(t => t.Cat == "general" || t.AppliesTo(categoryId)))
         {
-            if (!tool.Accepts(fileCount)) continue;
+            if (!tool.Accepts(files.Count, hasFolder)) continue;
             var converters = extensions.Select(e => registry.Find(tool.Id, e)).ToList();
             if (converters.Any(c => c is null)) continue;
 

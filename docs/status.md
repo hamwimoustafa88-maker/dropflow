@@ -5,6 +5,23 @@ Updated by hand whenever a milestone lands. **Verified** means an automated test
 
 Last updated: 2026-11-18 (feature round, see the first section; before that 2026-10-23: English/Arabic translation: text, Markdown, HTML, subtitles, PDF text and pictures; earlier on 2026-10-22: lossless rotation, trim silence, multi-box redaction, strict target size, drag robustness, `dropflow doctor`; bundled engines, PDF/A, link import, release prep). Everything postponed on purpose, with the reason and how to resume, is in [deferred.md](deferred.md).
 
+**Browser-tools round 2026-12-16 (ideas from a local browser-tools site; own code, no new package, no competitor named):**
+- **Verified by tests on this PC:** .NET 4,611 passed (4 skipped); web 1,380 Vitest + lint + tsc; build verifies CSP hashes on 260/260 pages; full e2e
+  (see the history entry for the count). 95 utilities at `/tools/<slug>` (dev group 46: JSON/XML/SQL/CSS, regex in a Web Worker with a 2 s limit, diff, JWT,
+  encoders, cron, CIDR, Markdown, text tools, PII, passwords/passphrases with own en/ar word lists, MD5/SHA/HMAC, TOTP/HOTP against RFC vectors, RSA/Ed25519
+  with OpenSSH output, AES-256-GCM text format `dfaes1`; studio group 49: colours, contrast, gradients, social images, WAV tone/noise/DTMF, recorders,
+  invoices/receipts/quotes printed to PDF, unit converter, loans, Hijri (Umm al-Qura via Intl, 1300–1600 AH), zakat, prayer times (own astronomy, within
+  2 min of published tables for Mecca, Cairo, Beirut, Karachi, New York), clocks/timers). Ctrl+K palette on every page (static index per locale),
+  favourites/recent, `/settings` (theme, storage, erase all local data — e2e proves storage is empty), "0 bytes sent" badge, guides (verify no upload,
+  install offline), `/compare/local-vs-cloud` (no names), landing drop/paste hand-over to /app through IndexedDB. File tools on Windows + web:
+  `gen.inspect` (magic bytes), `txt.compare` (golden files identical on both), `txt.redact-pii`, `aud.waveform` (identical pixels both sides),
+  `gen.duplicates` (never deletes), 8 social-media size presets, barcodes (Windows: ZXing types; web: own Code 128 / EAN-13). DXF → SVG/PDF/PNG (own reader,
+  Windows + web, hand-written fixtures), `arc.encrypt` 7z AES-256 with encrypted names (password on 7-Zip's stdin, tested against 7-Zip 26.01), password
+  prompt when extracting an encrypted archive, Ctrl+K search in the Home window (snapshots ar/en, light/dark).
+- **NOT verified:** real microphone/screen/webcam recording and sound output; print-to-PDF look of invoices; Safari/Firefox/iPhone (only headless Edge);
+  IndexedDB hand-over in Safari; DXF from a real CAD program (none on this PC); the extraction password prompt and the Home Ctrl+K with real input;
+  authenticator apps scanning the otpauth links. 7-Zip is NOT bundled in the installer: `arc.encrypt` needs a 7-Zip on the PC (else "needs engine").
+
 **Feature round 2026-11-18 (ideas adopted from another open-source converter, all code our own; plan in the owner's session):**
 - **Verified by tests on this PC** (`dotnet test DropFlow.sln`: every project green; web 1009 Vitest + lint + tsc; e2e 662 checks before the format merges):
   wheel back face (model, drawing, Tab/PageUp/PageDown/mouse wheel in click mode, `WheelGestureFilter` for drags, ADR-0015), appearance

@@ -1,0 +1,27 @@
+DropFlow — duplicate files
+========================================
+Files searched: 1,234, 5,678,901 bytes (5.4 MB) in all (folders chosen: 2, files chosen: 3)
+Groups of identical files: 3 (7 files in them). Keeping one copy of each would free 6,020 bytes (5.9 KB).
+Empty files left out: 1 (empty files are all identical).
+DropFlow did not delete, move or change any file. You decide which copies to remove.
+
+Group 1: 2 identical files, 5,000 bytes (4.9 KB) each
+SHA-256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  صور/عطلة (2).png
+  صور/عطلة.png
+
+Group 2: 2 identical files, 1,000 bytes each
+SHA-256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  C:\pics\a.jpg
+  C:\pics\b.jpg
+
+Group 3: 3 identical files, 10 bytes each
+SHA-256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  =evil,name.txt
+  copy of notes.txt
+  notes.txt
+
+Files that could not be read: 1
+  C:\locked.db
+
+Made by DropFlow on this device. Nothing was uploaded.

@@ -316,6 +316,6 @@ public class ModuleTests
     public void The_module_contains_one_subtitle_converter_and_the_ffmpeg_operations()
     {
         Assert.Single(Converters, c => c is SubtitleConverter);
-        Assert.Equal(24, Converters.Count); // 1 conversion family + 13 video tools + 9 audio tools + subtitles
+        Assert.Equal(25, Converters.Count); // 1 conversion family + 13 video tools + 10 audio tools (waveform picture included) + subtitles
     }
 }

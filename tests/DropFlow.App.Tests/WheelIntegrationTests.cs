@@ -151,4 +151,24 @@ public sealed class WheelIntegrationTests : IDisposable
     {
         AssertHas(Build(@"C:\p\photo.png").Actions.Select(w => w.Id), "act.send-phone", "act.copy", "act.share", "act.float", "act.terminal");
     }
+
+    [Fact]
+    public void File_tools_are_offered_where_they_apply()
+    {
+        Assert.Contains(Build("photo.jpg").Tools, w => w.Operation == "gen.inspect");
+        Assert.Contains(Build("server.log").Tools, w => w.Operation == "gen.inspect");
+        Assert.Contains(Build("a.txt", "b.md").Tools, w => w.Operation == "txt.compare");
+        Assert.DoesNotContain(Build("a.txt").Tools, w => w.Operation == "txt.compare");
+        Assert.DoesNotContain(Build("a.txt", "b.txt", "c.txt").Tools, w => w.Operation == "txt.compare");
+        Assert.Contains(Build("clients.csv").Tools, w => w.Operation == "txt.redact-pii");
+        Assert.DoesNotContain(Build("photo.jpg").Tools, w => w.Operation == "txt.redact-pii");
+        Assert.Contains(Build("a.jpg", "b.pdf").Tools, w => w.Operation == "gen.duplicates");
+        Assert.DoesNotContain(Build("photo.jpg").Tools, w => w.Operation == "gen.duplicates");
+        Assert.Contains(Build("song.mp3").Tools, w => w.Operation == "aud.waveform");
+        Assert.Contains(Build("clip.mp4").Tools, w => w.Operation == "aud.waveform");
+
+        // one folder is enough to look for duplicates in it
+        var folder = System.IO.Directory.CreateDirectory(_dir.Combine("photos")).FullName;
+        Assert.Contains(Build(folder).Tools, w => w.Operation == "gen.duplicates");
+    }
 }

@@ -18,6 +18,7 @@ using DropFlow.Core.Operations;
 using DropFlow.Core.Queue;
 using DropFlow.Core.Registry;
 using DropFlow.Core.Runner;
+using DropFlow.Core.Search;
 using DropFlow.Core.Session;
 using DropFlow.Core.Settings;
 using DropFlow.Core.Sources;
@@ -167,6 +168,7 @@ internal sealed class AppHost : IDisposable
         FileLog.Info($"DropFlow {Version} starting");
 
         Loc = JsonLocalizer.Load(LanguageResolver.Resolve(Settings.Language, CultureInfo.CurrentUICulture.Name));
+        ReportLanguage.Current = Loc.Language; // reports tools write (inspection, comparison) follow the UI language
         Catalog = ToolCatalog.LoadEmbedded();
         Engines = new EngineLocator(Paths.DataDir);
         Installer = new EngineInstaller(Engines);
@@ -538,6 +540,11 @@ internal sealed class AppHost : IDisposable
         }
         _modelRetries.Remove(batch);
 
+        // An encrypted archive: ask for its password (again, when the one given was wrong) and run the same job with it.
+        if (!result.Success && result.Outputs.Count == 0 && PasswordPrompt.Wants(result.Error) && batch.Job.Inputs.Count > 0
+            && AskPasswordAndRetry(batch, PasswordPrompt.WasWrong(result.Error)))
+            return;
+
         var specs = batch.Job.Inputs.Count > 0 ? Registry.Find(batch.Job.Operation, ToolCatalog.ExtensionOf(batch.Job.Inputs[0]))?.OptionsFor(batch.Job.Operation) ?? [] : [];
         var entry = History.Add(batch.Job.Operation, batch.Job.Inputs, result, HistoryEntry.SafeOptions(specs, batch.Job.Options));
 
@@ -558,6 +565,24 @@ internal sealed class AppHost : IDisposable
             ? Loc.Format("result.done", Loc.Format("result.files", Math.Max(1, result.Outputs.Count)))
             : Loc.Format("result.failed", NoteText.Localize(result.Error, Loc) ?? "");
         ShowToast(title, NoteText.Localize(result.Note, Loc) ?? (result.Outputs.Count == 1 ? Path.GetFileName(result.Outputs[0]) : null), null, actions, TimeSpan.FromSeconds(9));
+    }
+
+    /// <summary>
+    /// Shows a password box for the job's archive. True when the job was queued again with the password (the password lives only in
+    /// that job's options: history drops it, see <see cref="HistoryEntry.SafeOptions"/>); false when the user cancelled.
+    /// </summary>
+    private bool AskPasswordAndRetry(BatchHandle failed, bool wasWrong)
+    {
+        _toast?.Hide();
+        var name = Path.GetFileName(failed.Job.Inputs[0]);
+        var title = wasWrong ? Loc.Format("password.ask.wrong", name) : Loc.Format("password.ask.title", name);
+        var values = ToolOptionsDialog.Ask(title, failed.Job.Operation, [PasswordPrompt.Option], Loc);
+        if (values?.GetValueOrDefault(PasswordPrompt.Key) is not string password || password.Length == 0) return false;
+
+        var options = new Dictionary<string, object?>(failed.Job.Opts) { [PasswordPrompt.Key] = password };
+        var again = Queue.Enqueue(failed.Job with { Options = options });
+        _tracked.Add(again);
+        return true;
     }
 
     private async Task DownloadModelAndRetryAsync(BatchHandle failed, string modelId)
@@ -688,6 +713,21 @@ internal sealed class AppHost : IDisposable
     }
 
     private HomeWindow? _homeWindow;
+    private IReadOnlyList<SearchItem>? _searchItems;
+
+    /// <summary>A tool or conversion picked in the Home window's search, on the files chosen for it: runs like a wheel slice.</summary>
+    private void RunFromSearch(SearchItem item, IReadOnlyList<string> files)
+    {
+        var usable = files.Where(f => Registry.Supports(item.Operation, ToolCatalog.ExtensionOf(f))).ToList();
+        var name = item.Name(Loc.Language);
+        if (usable.Count == 0)
+        {
+            ShowToast(Loc.Format("home.find.unsupported", name), null, null, [], TimeSpan.FromSeconds(6));
+            return;
+        }
+        var kind = item.IsConversion ? WheelKind.Convert : WheelKind.Tools;
+        _ = OnSelectedAsync(new WheelSelection(kind, new Wedge(item.Operation, kind, name, item.Operation, Multi: item.Multi), usable));
+    }
 
     /// <summary>The main window: drop zone, collected files, recent conversions (tray → Open DropFlow, double-click, History).</summary>
     private void ShowHistory()
@@ -695,7 +735,8 @@ internal sealed class AppHost : IDisposable
         if (_homeWindow is { IsVisible: true }) { BringToFront(_homeWindow); return; }
         _homeWindow = new HomeWindow(Kit, new HomeContext(History, Disposer, files => OpenWheelFor(files, null), Retry,
             op => op.StartsWith(Recipe.PresetPrefix, StringComparison.Ordinal) ? Presets().FirstOrDefault(p => p.PresetOperation == op)?.DisplayName(Loc.Language) ?? op
-                : Operation.IsConvert(op) ? Loc.Format("home.convertedTo", Operation.TargetOf(op).ToUpperInvariant()) : Catalog.Tool(op)?.Name(Loc.Language) ?? op));
+                : Operation.IsConvert(op) ? Loc.Format("home.convertedTo", Operation.TargetOf(op).ToUpperInvariant()) : Catalog.Tool(op)?.Name(Loc.Language) ?? op,
+            _searchItems ??= ToolSearch.Items(Catalog, Registry.Supports), RunFromSearch));
         _homeWindow.Show();
         BringToFront(_homeWindow);
     }

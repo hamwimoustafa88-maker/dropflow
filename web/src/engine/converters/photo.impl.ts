@@ -2,6 +2,7 @@
 // main thread (SVG input, old engines); the maths is in lib/photo-math.ts. Every output is a NEW file; re-encoding through a
 // canvas also drops all metadata, which matters for "Redact" (an EXIF thumbnail would still show the hidden area).
 
+import { barcodePng, barcodeSvg, type Symbology } from "../lib/barcode";
 import { getImageCaps } from "../caps";
 import { canvasToBlob, decodeImage, drawScaled, get2d, makeCanvas, rgbaOf, type AnyCanvas, type Ctx2D, type Decoded } from "../lib/canvas";
 import { encodeIco } from "../lib/ico";
@@ -54,6 +55,7 @@ async function pngFile(canvas: AnyCanvas, name: string): Promise<File> {
 export async function runPhoto(job: Job, onProgress: ProgressFn, signal: AbortSignal): Promise<File[]> {
   if (job.files.length === 0) throw new ConvertError("noFiles");
   if (job.operation === "img.collage") return [await collage(job, onProgress, signal)];
+  if (job.operation === "img.qr" && str(job.options.mode, "read") === "barcode") return makeBarcode(job, onProgress);
   const out: File[] = [];
   const n = job.files.length;
   for (let i = 0; i < n; i++) {
@@ -87,6 +89,25 @@ export async function runPhoto(job: Job, onProgress: ProgressFn, signal: AbortSi
     onProgress((i + 1) / n);
   }
   return out;
+}
+
+// ---- barcode (img.qr, mode "barcode") ------------------------------------------------------------------------------------
+
+async function makeBarcode(job: Job, onProgress: ProgressFn): Promise<File[]> {
+  const o = job.options;
+  const symbology: Symbology = str(o.symbology, "code128") === "ean13" ? "ean13" : "code128";
+  const text = str(o.text, "").trim();
+  if (text.length === 0) throw new ConvertError("needText");
+  const showText = typeof o.showText === "boolean" ? o.showText : true;
+  const stem = stemOf(job.files[0].name);
+  const width = 900;
+  onProgress(0.5);
+  if (str(o.format, "png") === "svg") {
+    const svg = barcodeSvg(symbology, text, "#000000", "#ffffff", width, showText);
+    return [new File([svg], `${stem}.svg`, { type: "image/svg+xml" })];
+  }
+  const png = await barcodePng(symbology, text, "#000000", "#ffffff", width, showText);
+  return [new File([png], `${stem}.png`, { type: "image/png" })];
 }
 
 // ---- edit ---------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,8 @@
+--- a/a.txt
++++ b/b.txt
+@@ -1,2 +1,2 @@
+ alpha
+-beta
+\ No newline at end of file
++gamma
+\ No newline at end of file

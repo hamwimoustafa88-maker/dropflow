@@ -86,7 +86,7 @@ with the `dropflow` CLI.
 Counts come from [`catalog/tools.json`](catalog/tools.json), the single source of truth shared by every app (full list:
 [docs/feature-catalog.md](docs/feature-catalog.md)):
 
-<p align="center"><strong><!--n:conversions-->1257<!--/n--> conversions · <!--n:tools-->73<!--/n--> tools · <!--n:actions-->7<!--/n--> file actions · <!--n:families-->13<!--/n--> format families</strong></p>
+<p align="center"><strong><!--n:conversions-->1260<!--/n--> conversions · <!--n:tools-->74<!--/n--> tools · <!--n:actions-->7<!--/n--> file actions · <!--n:families-->14<!--/n--> format families</strong></p>
 
 | Area | What you get |
 |---|---|
@@ -98,7 +98,7 @@ Counts come from [`catalog/tools.json`](catalog/tools.json), the single source o
 | **Archives and utilities** | extract ZIP / TAR / GZ / 7z / RAR safely, create ZIP, hashes, Base64, batch rename |
 | **Actions** | copy, move, share, copy path, terminal, floating shelf, send to a phone on the same Wi-Fi (QR code) |
 
-The **web app** runs <!--n:web-->38<!--/n--> of the <!--n:tools-->73<!--/n--> tools inside the browser (images, PDF, audio/video through ffmpeg.wasm, OCR, background
+The **web app** runs <!--n:web-->38<!--/n--> of the <!--n:tools-->74<!--/n--> tools inside the browser (images, PDF, audio/video through ffmpeg.wasm, OCR, background
 removal, subtitles, archives, hashes). Office conversions, Whisper and a few desktop-only tools need an app.
 
 ## Website

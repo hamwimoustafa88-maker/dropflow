@@ -20,6 +20,7 @@
   <ItemGroup>
     <!-- Binary fixtures (see tests/samples/README.md for sources and licences) -->
     <None Include="..\samples\heic\*.heic" Link="samples\heic\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\samples\dxf\*.dxf" Link="samples\dxf\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

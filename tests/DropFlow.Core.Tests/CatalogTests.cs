@@ -9,7 +9,7 @@ public class CatalogTests
     [Fact]
     public void Embedded_catalog_loads_all_categories_tools_and_actions()
     {
-        Assert.Equal(13, Catalog.Categories.Count);
+        Assert.Equal(14, Catalog.Categories.Count);
         Assert.True(Catalog.Tools.Count >= 26);
         Assert.Equal(7, Catalog.Actions.Count);
     }
@@ -28,6 +28,7 @@ public class CatalogTests
     [InlineData("epub", "epub")]
     [InlineData("srt", "subtitle")]
     [InlineData("zip", "archive")]
+    [InlineData("DXF", "cad")]
     [InlineData("CR2", "image")]      // camera RAW
     [InlineData("psd", "image")]
     [InlineData("svgz", "image")]

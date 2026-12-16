@@ -408,7 +408,11 @@
       "bookDrm": "Protected by DRM",
       "bookEmpty": "The book has no text",
       "comicEmpty": "No pictures in this comic",
-      "comicArchive": "RAR and 7z comics need the Windows app"
+      "comicArchive": "RAR and 7z comics need the Windows app",
+      "dxfBinary": "Binary DXF: save it as ASCII DXF.",
+      "dxfInvalid": "Not a readable DXF drawing.",
+      "dxfEmpty": "The drawing is empty.",
+      "dxfTooComplex": "Drawing too large for the browser."
     },
     "sr": {
       "wheelPage": "Page {page} of {total}"

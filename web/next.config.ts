@@ -48,6 +48,18 @@ const SITE_CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// Utility pages (/tools/*) play sounds and recordings made in the page (blob: URLs), so they also allow media-src blob:.
+const TOOLS_CSP = `${SITE_CSP}; media-src 'self' blob:`;
+
+// The few utilities that need a device ask the browser for it only after a button press; their pages alone may do so
+// (every other page keeps camera=(), microphone=(), geolocation=()). display-capture is the screen recorder's share.
+const DEVICE_PAGES: Record<string, string> = {
+  "audio-recorder": "camera=(), microphone=(self), geolocation=(), browsing-topics=()",
+  "screen-recorder": "camera=(), microphone=(self), display-capture=(self), geolocation=(), browsing-topics=()",
+  "webcam-snapshot": "camera=(self), microphone=(), geolocation=(), browsing-topics=()",
+  "prayer-times": "camera=(), microphone=(), geolocation=(self), browsing-topics=()",
+};
+
 // The site's own origin: replaces the CDN's default `Access-Control-Allow-Origin: *` (nothing here is meant for other sites).
 const ORIGIN = (process.env.NEXT_PUBLIC_SITE_URL || "https://dropflow.scouthub.dev").replace(/\/+$/, "");
 
@@ -118,6 +130,7 @@ const nextConfig: NextConfig = {
     // Later entries override earlier ones for the same header, so the strict /app policy below wins over the site policy.
     return [
       { source: "/:path*", headers: [...SECURITY_HEADERS, ...(isProd ? [{ key: "Content-Security-Policy", value: SITE_CSP }] : [])] },
+      ...Object.entries(DEVICE_PAGES).map(([slug, value]) => ({ source: `/:locale(ar|en)/tools/${slug}`, headers: [{ key: "Permissions-Policy", value }] })),
       {
         source: "/sw.js",
         headers: [
@@ -135,7 +148,7 @@ const nextConfig: NextConfig = {
             ...LOCALES.flatMap((locale) => [
               ...HASHED_PAGES.map((page) => ({
                 source: `/${locale}${page}`,
-                headers: [{ key: "Content-Security-Policy", value: withHashes(SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
+                headers: [{ key: "Content-Security-Policy", value: withHashes(page.startsWith("/tools/") ? TOOLS_CSP : SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
               })),
               {
                 source: `/${locale}/app`,

@@ -155,7 +155,15 @@ internal static class Snapshots
                     store.Add("preset:whatsapp-video", [Path.Combine(work, "trip.mp4")], Core.Operations.ConversionResult.Ok([Path.Combine(work, "trip (compressed).mp4")]));
                     store.Add("pdf.merge", [Path.Combine(work, "a.pdf"), Path.Combine(work, "b.pdf")], Core.Operations.ConversionResult.Fail("A page could not be read."));
                 }
-                return new HomeWindow(ui, new HomeContext(store, new RecycleBinDisposer(), _ => { }, _ => { }, op => op));
+                var catalog = ToolCatalog.LoadEmbedded();
+                var engines = new EngineLocator(AppPaths.DefaultDir);
+                var registry = new ToolRegistry().Register(Modules.Create(engines, Dispatcher.CurrentDispatcher, Path.Combine(work, "webview"), _ => Task.CompletedTask, new ModelManager(Path.Combine(work, "models"))));
+                var home = new HomeWindow(ui, new HomeContext(store, new RecycleBinDisposer(), _ => { }, _ => { }, op => op,
+                    Core.Search.ToolSearch.Items(catalog, registry.Supports), (_, _) => { }));
+                // --page 1: a format search, --page 2: an Arabic word typed with other alef/hamza spellings and no tashkeel
+                if (page == 1) home.Search("dxf");
+                else if (page == 2) home.Search(ui.Loc.Language == "ar" ? "ضغط الصور" : "compress");
+                return home;
             }
             case "whatsnew":
             {

@@ -49,7 +49,7 @@ public sealed class EncryptConverter(IEngineProvider engines) : IConverter
         if (job.GetString(ConfirmKey) is { } confirm && confirm != password) return ConversionResult.Fail(NoteText.Key("note.arc.passwordMismatch"));
 
         var exe = engines.Locate(EngineId.SevenZip);
-        if (exe is null) return ConversionResult.Fail("7-Zip (7z.exe) is not installed. Install the 7-Zip engine to create encrypted .7z archives.");
+        if (exe is null) return ConversionResult.Fail("7-Zip was not found. It ships with DropFlow (engines\\SevenZip\\7za.exe): reinstall DropFlow, or install 7-Zip, to create encrypted .7z archives.");
 
         using var created = new CreatedOutputs();
         var final = new OutputPathResolver().ForFile(OutputNaming.BaseOfAny(job.Inputs[0]), "7z", "encrypted", job.OutputDirectory);

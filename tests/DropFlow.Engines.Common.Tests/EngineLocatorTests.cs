@@ -91,6 +91,24 @@ public class EngineLocatorTests
     }
 
     [Fact]
+    public void The_7za_shipped_inside_the_app_wins_over_an_installed_7_zip()
+    {
+        // The installer ships 7-Zip Extra's 7za.exe in engines\SevenZip (tools/fetch-engines.ps1); a full 7-Zip may also be installed.
+        Assert.Equal("SevenZip", EngineInfo.BundledFolder(EngineId.SevenZip));
+        var l = With([P("App", "engines", "SevenZip", "7za.exe"), P("Program Files", "7-Zip", "7z.exe"), P("tools", "7z.exe")],
+            path: [P("tools")], known: [P("Program Files", "7-Zip")], bundled: P("App", "engines"));
+        Assert.Equal(P("App", "engines", "SevenZip", "7za.exe"), l.Locate(EngineId.SevenZip));
+    }
+
+    [Fact]
+    public void An_installed_7_zip_is_still_found_when_none_is_shipped()
+    {
+        var l = With([P("Program Files", "7-Zip", "7z.exe")], known: [P("Program Files", "7-Zip")], bundled: P("App", "engines"));
+        Assert.Equal(P("Program Files", "7-Zip", "7z.exe"), l.Locate(EngineId.SevenZip));
+        Assert.Equal(["7zz", "7z", "7za"], EngineInfo.ExecutableNames(EngineId.SevenZip, windows: false));
+    }
+
+    [Fact]
     public void Results_are_cached_until_refreshed()
     {
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

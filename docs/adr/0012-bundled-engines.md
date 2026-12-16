@@ -27,3 +27,10 @@ Tesseract were found on the PC or installed through winget after a prompt. That 
 - The installer grows (about 100-150 MB compressed). Measured and recorded in docs/release.md after the first build.
 - Updating a bundled engine = change the pin in `tools/fetch-engines.ps1`, rerun the engine test suites against it.
 - `OfferEngineInstalls` stays off by default and only matters for LibreOffice now.
+
+## Amendment 2026-12-16: 7-Zip is shipped too
+The owner chose to ship 7-Zip so `arc.encrypt` (7z AES-256) and `convert:7z` work on every PC. The installer carries `7za.exe` from the
+official **7-Zip Extra** package (26.06; x64 and arm64 builds in one package) under `engines\SevenZip\`, with 7-Zip's `LICENSE.txt` and a
+`SOURCE-OFFER.txt`. 7za.exe is LGPL-2.1-or-later with BSD parts and contains no unRAR code; the full 7-Zip (`7z.exe` + `7z.dll`, which
+carries the unRAR licence restriction) is not shipped. `tools/fetch-engines.ps1` pins the package and the official `7zr.exe` used to unpack
+it by SHA-256. An installed 7-Zip remains a fallback (and the only source on macOS/Linux).

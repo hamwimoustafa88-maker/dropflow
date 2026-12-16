@@ -38,11 +38,13 @@ jobs:
           dotnet publish src/DropFlow.App -c Release -r win-x64 --self-contained
           -p:Version=${{ steps.v.outputs.version }} -o publish/app
 
-      - name: Bundle the helper programs (FFmpeg, qpdf, Tesseract + Arabic data) so users download nothing
+      - name: Bundle the helper programs (FFmpeg, qpdf, Tesseract + Arabic data, 7-Zip's 7za.exe) so users download nothing
         shell: pwsh
         run: |
           ./tools/fetch-engines.ps1
           Copy-Item tools/engines publish/app/engines -Recurse
+          if (-not (Test-Path publish/app/engines/SevenZip/7za.exe)) { throw "7-Zip (engines/SevenZip/7za.exe) is missing from the app folder." }
+          & publish/app/engines/SevenZip/7za.exe i | Select-Object -First 3
           Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app
 
       - name: Publish the CLI

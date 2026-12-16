@@ -11,7 +11,7 @@ namespace DropFlow.Engines.Archive.Archives;
 /// into one zip. <c>convert:zip|tar|gz|7z</c> re-packs an archive (zip, tar, gz, tgz, rar, 7z) into another format.
 /// <para>
 /// Reading is done in-process (SharpCompress for zip/tar/7z/rar, the BCL for gzip), so extraction needs no engine. Writing zip,
-/// tar and gzip is in-process too; only <c>convert:7z</c> needs 7z.exe (<see cref="EngineId.SevenZip"/>). RAR is read-only.
+/// tar and gzip is in-process too; only <c>convert:7z</c> needs 7-Zip (the shipped 7za.exe or an installed 7z.exe; <see cref="EngineId.SevenZip"/>). RAR is read-only.
 /// </para>
 /// <para>
 /// <c>convert:gz</c>: gzip compresses one stream, so (1) a <c>.tar</c> is gzipped as it is, giving <c>name.tar.gz</c>;
@@ -232,12 +232,12 @@ public sealed class ArchiveConverter(IEngineProvider engines) : IConverter
         }
     }
 
-    // ---------------------------------------------------------------- convert to 7z (needs 7z.exe)
+    // ---------------------------------------------------------------- convert to 7z (needs 7-Zip: 7za.exe ships with the app)
 
     private async Task<ConversionResult> ConvertTo7z(ConversionJob job, string input, IProgress<JobProgress> progress, CancellationToken ct)
     {
         var exe = engines.Locate(EngineId.SevenZip);
-        if (exe is null) return ConversionResult.Fail("7-Zip (7z.exe) is not installed. Install the 7-Zip engine to create .7z archives.");
+        if (exe is null) return ConversionResult.Fail("7-Zip was not found. It ships with DropFlow (engines\\SevenZip\\7za.exe): reinstall DropFlow, or install 7-Zip, to create .7z archives.");
 
         var limits = ArchiveLimits.FromJob(job);
         var level = OutputNaming.Level(job, 5);

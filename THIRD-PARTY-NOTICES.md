@@ -46,6 +46,7 @@ Debian's colord). DropFlow takes it from Magick.NET at run time (`ColorProfiles.
 | qpdf | 12.4.2 - https://github.com/qpdf/qpdf | Apache-2.0 | Protect, unlock, repair and compress PDFs |
 | Tesseract OCR | 5.4.0 (UB Mannheim Windows build) - https://github.com/UB-Mannheim/tesseract | Apache-2.0 (its bundled libraries: see `engines\Tesseract\doc`) | OCR fallback and searchable PDFs |
 | Tesseract language data `eng`, `ara`, `osd` (tessdata_fast) | https://github.com/tesseract-ocr/tessdata_fast | Apache-2.0 | English and Arabic text recognition |
+| 7-Zip `7za.exe` (official "7-Zip Extra" package, x64 and arm64 builds; Copyright (C) 1999-2026 Igor Pavlov) | 26.06 - https://www.7-zip.org/ , package https://github.com/ip7z/7zip/releases/download/26.06/7z2606-extra.7z , source https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.7z | **LGPL-2.1-or-later** (most of the code), BSD-3-Clause (zstd decoder) and BSD-2-Clause parts. 7za.exe contains **no unRAR code**; the full 7-Zip (`7z.exe` + `7z.dll`, which carries the unRAR restriction) is NOT shipped | Writing `.7z` archives and password-encrypted `.7z` (AES-256, `arc.encrypt`). Shipped unmodified as a separate executable in `engines\SevenZip\` with 7-Zip's `LICENSE.txt` and `SOURCE-OFFER.txt`; DropFlow does not link it |
 | **Windows on ARM64 installer only:** FFmpeg + ffprobe (BtbN FFmpeg-Builds, `n9.0.2-31-gc89d6ee1ca` winarm64 GPL build) | https://github.com/BtbN/FFmpeg-Builds (dated autobuild 2026-10-21; BtbN prunes old autobuilds, so the pin in `tools/fetch-engines.ps1` must be refreshed when it disappears) | **GPL-3.0** | Same use and the same separate-program terms as the x64 FFmpeg (LICENSE + SOURCE-OFFER.txt next to it) |
 | **Windows on ARM64 installer only:** qpdf `msvc-arm64` | 12.4.2 - https://github.com/qpdf/qpdf | Apache-2.0 | Same as x64. Tesseract has no Windows ARM64 build: the ARM64 installer leaves it out unless the x64 build is bundled on purpose (it then runs under Windows 11's x64 emulation) |
 
@@ -85,7 +86,7 @@ qpdf and Tesseract have no pinned, redistributable macOS build: the Mac app show
 | Program | License | How DropFlow uses it |
 |---|---|---|
 | LibreOffice | MPL-2.0 | Legacy binary Office formats and a few exotic document pairs — separate process (headless) |
-| 7-Zip | LGPL-2.1+ (unRAR restriction on the RAR code) | Writing 7z archives — separate process |
+| 7-Zip installed on the PC (`7z.exe`; `7zz`/`7z`/`7za` on macOS/Linux) | LGPL-2.1+ (unRAR restriction on the RAR code) | Writing 7z archives — separate process. On Windows the shipped `7za.exe` is used first; an installed 7-Zip is a fallback (and the only source on macOS/Linux) |
 | Google Chrome, Chromium, Microsoft Edge or Brave (macOS/Linux) | Proprietary / BSD-3-Clause (Chromium) | HTML to PDF on macOS and Linux, started headless as a separate process (`--print-to-pdf`, network blocked unless the job allows it). Found if installed, never downloaded |
 | FFmpeg, qpdf, Tesseract from Homebrew or the Linux distribution (macOS/Linux) | as above | Found on PATH, Homebrew (`/opt/homebrew/bin`, `/usr/local/bin`) or `/usr/bin` until the macOS/Linux packages bundle their own |
 

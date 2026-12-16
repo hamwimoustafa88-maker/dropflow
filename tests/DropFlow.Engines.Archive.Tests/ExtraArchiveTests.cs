@@ -219,7 +219,7 @@ public class ExtraArchiveTests
         // ask the OS whether any 7-Zip process with our unique archive name is still alive
         var probe = OperatingSystem.IsWindows()
             ? await ProcessRunner.RunAsync("powershell.exe",
-                ["-NoProfile", "-NonInteractive", "-Command", $"(Get-CimInstance Win32_Process -Filter \"Name='7z.exe'\" | Where-Object {{ $_.CommandLine -like '*{marker}*' }} | Measure-Object).Count"],
+                ["-NoProfile", "-NonInteractive", "-Command", $"(Get-CimInstance Win32_Process -Filter \"Name='{Path.GetFileName(found)}'\" | Where-Object {{ $_.CommandLine -like '*{marker}*' }} | Measure-Object).Count"],
                 new ProcessOptions { Timeout = TimeSpan.FromSeconds(90) })
             // "[d]ropflow…" matches the 7z command line but not the grep/sh that carries the pattern itself.
             : await ProcessRunner.RunAsync("/bin/sh",

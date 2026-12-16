@@ -23,9 +23,11 @@ Remove-Item publish -Recurse -Force -ErrorAction SilentlyContinue
 dotnet publish src/DropFlow.App -c $Configuration -r win-x64 --self-contained "-p:Version=$Version" -o publish/app
 dotnet publish src/DropFlow.Cli -c $Configuration -r win-x64 --self-contained "-p:Version=$Version" -o publish/cli
 
-# Helper programs ship inside the installer so users never download anything (FFmpeg, qpdf, Tesseract + Arabic data).
-if (-not (Test-Path tools/engines/Ffmpeg/ffmpeg.exe)) { & "$root/tools/fetch-engines.ps1" }
+# Helper programs ship inside the installer so users never download anything (FFmpeg, qpdf, Tesseract + Arabic data, 7-Zip's 7za.exe).
+# A tools/engines folder fetched before 7-Zip was bundled lacks SevenZip: fetch again so every engine is present.
+if (-not (Test-Path tools/engines/Ffmpeg/ffmpeg.exe) -or -not (Test-Path tools/engines/SevenZip/7za.exe)) { & "$root/tools/fetch-engines.ps1" }
 Copy-Item tools/engines publish/app/engines -Recurse -Force
+if (-not (Test-Path publish/app/engines/SevenZip/7za.exe)) { throw "7-Zip (engines\SevenZip\7za.exe) is missing from the app folder." }
 Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app -Force
 
 vpk pack --packId DropFlow --packTitle DropFlow --packVersion $Version `

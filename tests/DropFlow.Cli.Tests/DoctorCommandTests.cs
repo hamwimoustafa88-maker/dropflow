@@ -155,6 +155,7 @@ public class DoctorCommandTests : IDisposable
     [InlineData(EngineId.Tesseract, "tesseract 5.3.3", "5.3.3")]
     [InlineData(EngineId.Pandoc, "pandoc.exe 3.5\nFeatures: +server +lua", "3.5")]
     [InlineData(EngineId.SevenZip, "\n7-Zip 24.08 (x64) : Copyright (c) 1999-2024 Igor Pavlov", "24.08")]
+    [InlineData(EngineId.SevenZip, "\n7-Zip (a) 26.06 (arm64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-11-06", "26.06")]   // the shipped 7za.exe
     [InlineData(EngineId.Ffmpeg, "garbage", null)]
     [InlineData(EngineId.Ffmpeg, "", null)]
     public void Version_lines_are_parsed(EngineId engine, string output, string? expected) =>

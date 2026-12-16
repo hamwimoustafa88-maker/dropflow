@@ -189,10 +189,11 @@ public class SinkTests
         if (found is null) return; // not installed here: the EngineFact tests report themselves as skipped
 
         Assert.True(File.Exists(found));
-        // Windows ships 7z.exe; the official Linux/macOS build is 7zz and p7zip installs 7z or 7za (EngineLocator tries them in that order).
+        // Windows: the installed 7-Zip's 7z.exe or the 7za.exe that DropFlow ships; the official Linux/macOS build is 7zz and p7zip installs
+        // 7z or 7za (EngineLocator tries them in that order).
         var name = Path.GetFileName(found);
         if (OperatingSystem.IsWindows())
-            Assert.Equal("7z.exe", name, ignoreCase: true);
+            Assert.Contains(name.ToLowerInvariant(), new[] { "7z.exe", "7za.exe" });
         else
             Assert.Contains(name, new[] { "7zz", "7z", "7za" });
     }

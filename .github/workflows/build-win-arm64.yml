@@ -1,7 +1,7 @@
 name: Windows ARM64 installer
 
 # Builds DropFlow for Windows on ARM64: the app published self-contained for win-arm64, the helper programs that have a pinned
-# ARM64 build (tools/fetch-engines.ps1 -Arch arm64: FFmpeg and qpdf; Tesseract has no Windows ARM64 build and is skipped unless
+# ARM64 build (tools/fetch-engines.ps1 -Arch arm64: FFmpeg, qpdf and 7-Zip's 7za.exe; Tesseract has no Windows ARM64 build and is skipped unless
 # x64-engine-fallback is true, which bundles the x64 build to run under Windows 11's x64 emulation), and a Velopack installer on
 # its own update channel, win-arm64, so x64 and ARM64 users each get their own updates. The result, DropFlow-win-arm64-Setup.exe
 # plus the channel's update feed, is uploaded as the workflow artifact "win-arm64-release"; publishing it is left to the caller.
@@ -84,6 +84,11 @@ jobs:
           $fallback = '${{ inputs.x64-engine-fallback }}' -eq 'true'
           ./tools/fetch-engines.ps1 -Arch arm64 -OutDir tools/engines-arm64 -AllowX64Emulation:$fallback
           Copy-Item tools/engines-arm64 publish/app-arm64/engines -Recurse
+          # 7-Zip ships on every architecture (one official package holds x64 and arm64 7za.exe): it must be there and be ARM64.
+          $sz = 'publish/app-arm64/engines/SevenZip/7za.exe'
+          if (-not (Test-Path $sz)) { throw "7-Zip ($sz) is missing from the ARM64 app folder." }
+          $b = [IO.File]::ReadAllBytes($sz); $pe = [BitConverter]::ToInt32($b, 0x3C); $m = '{0:X4}' -f [BitConverter]::ToUInt16($b, $pe + 4)
+          "7za.exe: $m"; if ($m -ne 'AA64') { throw "7za.exe is not ARM64 (machine $m)." }
           Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app-arm64
           if (Test-Path tools/engines-arm64/SKIPPED.txt) { "::warning::Not bundled for ARM64: $(Get-Content tools/engines-arm64/SKIPPED.txt -Raw)" }
 

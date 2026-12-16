@@ -12,12 +12,9 @@ namespace DropFlow.TestSupport;
 /// </summary>
 public sealed class EngineFactAttribute : FactAttribute
 {
-    private static readonly EngineLocator Locator =
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DropFlow"));
-
     public EngineFactAttribute(EngineId engine)
     {
-        if (Locator.Locate(engine) is null)
+        if (Engines.Locator.Locate(engine) is null)
             Skip = $"{engine} is not installed (install it from the DropFlow engine installer or winget to run this test).";
     }
 }
@@ -116,10 +113,15 @@ public sealed class MacOsUnverifiedFactAttribute : FactAttribute
     }
 }
 
+/// <summary>
+/// The engines the tests run. Set <c>DROPFLOW_ENGINES</c> to a folder made by <c>tools/fetch-engines.ps1 -OutDir</c> to test the exact
+/// programs the installer ships (they are then searched first, as in the installed app); otherwise the installed ones are used.
+/// </summary>
 public static class Engines
 {
-    public static readonly EngineLocator Locator =
-        new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DropFlow"));
+    public static readonly EngineLocator Locator = new(
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DropFlow"),
+        bundledDirectory: Environment.GetEnvironmentVariable("DROPFLOW_ENGINES") is { Length: > 0 } shipped ? shipped : null);
 }
 
 /// <summary>A throw-away folder for one test.</summary>

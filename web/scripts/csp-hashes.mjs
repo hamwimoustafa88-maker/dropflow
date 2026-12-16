@@ -11,7 +11,7 @@
 // A page whose HTML is not found keeps 'unsafe-inline' (it still works, but loses the protection). On Vercel (VERCEL=1) and in
 // CI (CSP_REQUIRE_HASHES=1) that is an error: it went unnoticed for weeks when Next moved the HTML (scripts/prerendered-html.mjs).
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { prerenderedHtml } from "./prerendered-html.mjs";
 
@@ -19,7 +19,10 @@ export const HASH_FILE = join(process.cwd(), "csp-hashes.json");
 const DIST_DIR = join(process.cwd(), process.env.NEXT_DIST_DIR ?? ".next");
 // Every static page: landing, legal, command line, the popular conversion pages (src/data/pairs.json) and the web app.
 const PAIR_PAGES = JSON.parse(readFileSync(join(process.cwd(), "src", "data", "pairs.json"), "utf8")).pairs.map((p) => `/convert/${p.slug}`);
-const ROUTES = ["ar", "en"].flatMap((l) => [`/${l}`, `/${l}/privacy`, `/${l}/terms`, `/${l}/cli`, ...PAIR_PAGES.map((p) => `/${l}${p}`), `/${l}/app`]);
+// The utility pages (src/data/utilities/*.json, one file per group) and their hub.
+const UTILITY_DIR = join(process.cwd(), "src", "data", "utilities");
+const UTILITY_PAGES = ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(join(UTILITY_DIR, f), "utf8")).map((u) => `/tools/${u.slug}`))];
+const ROUTES = ["ar", "en"].flatMap((l) => [`/${l}`, `/${l}/privacy`, `/${l}/terms`, `/${l}/cli`, ...PAIR_PAGES.map((p) => `/${l}${p}`), ...UTILITY_PAGES.map((p) => `/${l}${p}`), `/${l}/app`]);
 const REQUIRE = process.env.CSP_REQUIRE_HASHES === "1" || process.env.VERCEL === "1";
 
 /** Hashes of the executable inline scripts of one prerendered page (JSON-LD data blocks are not scripts to CSP). */

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
@@ -71,7 +71,12 @@ const SECURITY_HEADERS = [
 const LOCALES = ["ar", "en"];
 const PAIRS_FILE = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "pairs.json") : "", join(process.cwd(), "src", "data", "pairs.json"), join(process.cwd(), "web", "src", "data", "pairs.json")].find((f) => f && existsSync(f));
 const PAIR_PAGES: string[] = PAIRS_FILE ? (JSON.parse(readFileSync(PAIRS_FILE, "utf8")).pairs as { slug: string }[]).map((p) => `/convert/${p.slug}`) : [];
-const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...PAIR_PAGES];
+// The utility pages (/tools and /tools/<slug>) from src/data/utilities/*.json, found next to this file like pairs.json.
+const UTILITY_DIR = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "utilities") : "", join(process.cwd(), "src", "data", "utilities"), join(process.cwd(), "web", "src", "data", "utilities")].find((d) => d && existsSync(d));
+const UTILITY_PAGES: string[] = UTILITY_DIR
+  ? ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => (JSON.parse(readFileSync(join(UTILITY_DIR, f), "utf8")) as { slug: string }[]).map((u) => `/tools/${u.slug}`))]
+  : [];
+const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...PAIR_PAGES, ...UTILITY_PAGES];
 // Looked up next to this file first: a build tool may evaluate the config with another working directory (Vercel did).
 const HASH_FILE = [
   typeof __dirname !== "undefined" ? join(__dirname, "csp-hashes.json") : "",

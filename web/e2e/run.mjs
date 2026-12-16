@@ -23,6 +23,7 @@ import { seo } from "./sections/seo.mjs";
 import { link } from "./sections/link.mjs";
 import { extras } from "./sections/extras.mjs";
 import { books } from "./sections/books.mjs";
+import { utilities } from "./sections/utilities.mjs";
 import { matrix } from "./sections/matrix.mjs";
 
 const args = process.argv.slice(2);
@@ -47,6 +48,7 @@ try {
   if (wants("link")) await link(ctx);
   if (wants("extras")) await extras(ctx);
   if (wants("books")) await books(ctx);
+  if (wants("utilities")) await utilities(ctx);
   if (wants("offline")) await offline(ctx);
   if (wants("legal")) await legal(ctx);
   if (wants("seo")) await seo(ctx);

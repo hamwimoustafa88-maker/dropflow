@@ -209,6 +209,20 @@ a,
   box-shadow: 0 14px 30px -12px var(--glow-a);
 }
 
+/* Inputs of the utility pages (/tools/*): one look for text, numbers, selects and text areas. */
+.tool-input {
+  min-height: 2.75rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 0.5rem 0.75rem;
+}
+.tool-input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 /* ---------- Wheel ---------- */
 .wedge {
   fill: var(--surface-2);

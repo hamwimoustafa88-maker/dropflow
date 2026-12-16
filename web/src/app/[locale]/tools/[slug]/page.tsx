@@ -1,0 +1,77 @@
+import type { Metadata } from "next";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { SubpageShell } from "@/components/SubpageShell";
+import { UtilityHost } from "@/components/UtilityHost";
+import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
+import { pageMetadata } from "@/lib/seo";
+import { UTILITIES, utilitiesIn, utilityBySlug } from "@/lib/utilities";
+
+// One utility: a static page per tool and locale. Its component is loaded in the browser; it gets only its own strings.
+
+type Props = { params: Promise<{ locale: string; slug: string }> };
+
+export function generateStaticParams() {
+  return routing.locales.flatMap((locale) => UTILITIES.map((u) => ({ locale, slug: u.slug })));
+}
+
+export const dynamicParams = false;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const tool = utilityBySlug(slug);
+  if (!hasLocale(routing.locales, locale) || !tool) return {};
+  const t = await getTranslations({ locale, namespace: "utilities" });
+  const m = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata({
+    locale,
+    path: `/tools/${slug}`,
+    title: t("hub.pageMetaTitle", { name: t(`${slug}.name`) }),
+    description: t(`${slug}.description`),
+    imageAlt: m("ogAlt"),
+  });
+}
+
+export default async function Page({ params }: Props) {
+  const { locale, slug } = await params;
+  const tool = utilityBySlug(slug);
+  if (!hasLocale(routing.locales, locale) || !tool) notFound();
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "utilities" });
+  const all = (await getMessages({ locale })).utilities as Record<string, unknown>;
+  const related = utilitiesIn(tool.category).filter((u) => u.slug !== slug).slice(0, 6);
+
+  return (
+    <SubpageShell locale={locale}>
+      <article className="mx-auto max-w-4xl px-4 pb-20 pt-10 sm:px-6" data-testid="utility-page">
+        <Link href="/tools" className="text-sm font-semibold text-primary" data-testid="utility-back">
+          ← {t("hub.back")}
+        </Link>
+        <p className="mt-6 text-sm font-semibold text-muted">{t(`categories.${tool.category}`)}</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-5xl">{t(`${slug}.name`)}</h1>
+        <p className="mt-3 text-lg text-muted">{t(`${slug}.description`)}</p>
+        <p className="mt-2 text-sm text-muted">{t("common.localOnly")}</p>
+        <div className="mt-8">
+          <NextIntlClientProvider locale={locale} messages={{ utilities: { common: all.common, [slug]: all[slug] } }}>
+            <UtilityHost slug={slug} />
+          </NextIntlClientProvider>
+        </div>
+        {related.length > 0 ? (
+          <nav className="mt-12" aria-label={t(`categories.${tool.category}`)}>
+            <ul className="flex flex-wrap gap-2">
+              {related.map((u) => (
+                <li key={u.slug}>
+                  <Link href={`/tools/${u.slug}`} prefetch={false} className="inline-flex min-h-11 items-center rounded-full border border-border px-3.5 text-sm font-medium hover:border-primary hover:text-primary">
+                    {t(`${u.slug}.name`)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </article>
+    </SubpageShell>
+  );
+}

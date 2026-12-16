@@ -1003,5 +1003,41 @@
     "note": "Results go next to each source. Originals are never changed.",
     "metaTitle": "Command line · DropFlow",
     "metaDescription": "The dropflow command: convert files and run tools from scripts, offline. Examples and exit codes."
+  },
+  "utilities": {
+    "common": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "download": "Download",
+      "clear": "Clear",
+      "reset": "Reset",
+      "input": "Input",
+      "output": "Output",
+      "localOnly": "Runs in this browser. Nothing is uploaded."
+    },
+    "hub": {
+      "title": "Free tools that run in your browser",
+      "lead": "Generators, converters and calculators. No upload, no account.",
+      "search": "Search tools",
+      "searchHint": "Name, format or task",
+      "none": "No tool matches.",
+      "files": "Have a file? Open the converter",
+      "back": "All tools",
+      "count": "{count, plural, one {# tool} other {# tools}}",
+      "metaTitle": "Free browser tools — DropFlow",
+      "metaDescription": "Generators, encoders, calculators and design helpers that run in your browser. Nothing is uploaded.",
+      "pageMetaTitle": "{name} — free, in your browser | DropFlow"
+    },
+    "categories": {
+      "developer": "Developer",
+      "text": "Text",
+      "security": "Security",
+      "design": "Design",
+      "social": "Social media",
+      "media": "Audio & video",
+      "business": "Business",
+      "calculators": "Calculators",
+      "time": "Time"
+    }
   }
 }

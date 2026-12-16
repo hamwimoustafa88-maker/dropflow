@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { sleep } from "../cdp.mjs";
 import { check, section } from "../helpers.mjs";
 
@@ -17,7 +17,10 @@ const SCOUTHUB_SOCIAL = [
 const LOCALES = ["ar", "en"];
 // Popular conversion pages (src/data/pairs.json): the sitemap must list all of them; the per-page checks use two samples.
 const PAIR_PATHS = JSON.parse(readFileSync(new URL("../../src/data/pairs.json", import.meta.url), "utf8")).pairs.map((p) => `/convert/${p.slug}`);
-const ALL_PATHS = ["", "/app", "/cli", "/privacy", "/terms", ...PAIR_PATHS];
+// Utility pages (src/data/utilities/*.json, one file per group) and their hub /tools.
+const UTILITY_DIR = new URL("../../src/data/utilities/", import.meta.url);
+const UTILITY_PATHS = ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, UTILITY_DIR), "utf8")).map((u) => `/tools/${u.slug}`))];
+const ALL_PATHS = ["", "/app", "/cli", "/privacy", "/terms", ...PAIR_PATHS, ...UTILITY_PATHS];
 const ALL_PAGES = ALL_PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
 const PATHS = ["", "/app", "/cli", "/privacy", "/terms", "/convert/heic-to-jpg", "/convert/pdf-to-word"];
 const PAGES = PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
@@ -49,7 +52,7 @@ export async function seo({ b, base }) {
     check("sitemap.xml is well-formed XML", !parsed.error);
     const urls = parsed.urls ?? [];
     const paths = urls.map((u) => new URL(u.loc).pathname).sort();
-    check(`sitemap lists exactly the ${ALL_PAGES.length} pages (ar/en x landing, app, cli, privacy, terms, popular conversions)`, JSON.stringify(paths) === JSON.stringify([...ALL_PAGES].sort()), paths.join(" "));
+    check(`sitemap lists exactly the ${ALL_PAGES.length} pages (ar/en x landing, app, cli, privacy, terms, popular conversions, tools)`, JSON.stringify(paths) === JSON.stringify([...ALL_PAGES].sort()), paths.join(" "));
     const origins = new Set(urls.map((u) => new URL(u.loc).origin));
     check("every sitemap URL is absolute https on one origin", origins.size === 1 && [...origins][0].startsWith("https://"), [...origins].join(" "));
     const bad = urls.filter((u) => {

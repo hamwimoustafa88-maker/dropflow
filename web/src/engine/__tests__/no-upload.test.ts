@@ -81,6 +81,9 @@ describe("no code path uploads user data", () => {
       "src/lib/site.ts: https://www.instagram.com/scouthub.lab/",
       "src/lib/site.ts: https://t.me/scouthublab",
       "src/lib/site.ts: https://www.threads.com/@scouthub.lab",
+      // sample text the utilities put in an input box for the visitor to edit (curl builder, URL parser); only written, never fetched
+      "src/utilities/dev/DevReference.tsx: https://api.example.com/v1/files",
+      "src/utilities/dev/Encoders.tsx: https://user@dropflow.scouthub.dev:8443/ar/tools/base64?q=%D9%85%D9%84%D9%81&lang=ar&lang=en#top",
       "src/lib/site.ts: https://www.gnu.org/licenses/gpl-3.0.html", // a link the visitor may click, never fetched
       "src/lib/site.ts: https://wa.me/96181035672", // a link the visitor may click (WhatsApp contact), never fetched
       "src/engine/converters/media-engine.ts: http://localhost", // a base for parsing relative URLs, never fetched

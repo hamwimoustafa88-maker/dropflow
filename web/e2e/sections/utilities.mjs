@@ -2,6 +2,7 @@ import { sleep } from "../cdp.mjs";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { check, decodeInBrowser, section, setDownloadDir } from "../helpers.mjs";
+import { utilitiesDev } from "./utilities-dev.mjs";
 
 // Utilities (/tools): the hub lists every tool and filters as you type; each tool page runs in the browser with no request
 // to another origin. Groups add their own checks below (one function per tool or per group).
@@ -40,6 +41,7 @@ export async function utilities({ b, base, out }) {
     check("no request to another origin from the tool page", foreign.length === 0, JSON.stringify(foreign.slice(0, 3)));
   });
 
+  await utilitiesDev({ b, base });
   await studioUtilities({ b, base, out });
 }
 

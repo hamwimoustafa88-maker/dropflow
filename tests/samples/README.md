@@ -15,7 +15,11 @@ source and licence below.
 | `subtitles/sample.dfxp` | DFXP (the 2006 TTML namespace) whose times are relative to a `<div begin="10s">`. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
 | `subtitles/sample.sub` | MicroDVD at a declared 25 fps (`{1}{1}25`) with `{y:i}`, `{Y:b}` and `/` styles. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
 | `subtitles/sample.sbv` | YouTube SBV with Arabic text. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
+| `dxf/basic-r12.dxf` | R12 drawing (CRLF, no handles): layers with colours, an off and a frozen layer, a block inserted scaled, rotated and as a 3 x 2 array, ByBlock/ByLayer colours, bulged POLYLINE, TEXT with %%c, SOLID, POINT, a paper-space line and an IMAGE that is not drawn. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
+| `dxf/modern-2018.dxf` | AutoCAD 2018 structure (UTF-8, handles, subclass markers, CLASSES/OBJECTS): millimetres, true colours and line weights, rounded LWPOLYLINE, mirrored circle/arc (extrusion 0,0,-1), ELLIPSE, SPLINE, Arabic TEXT, formatted MTEXT, solid HATCH with a hole, pattern HATCH, DIMENSION with its block, INSERT with ATTRIB, a 3DSOLID. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
+| `dxf/arabic-cp1256.dxf` | R2000 drawing in metres whose Arabic TEXT is stored in Windows-1256 (`$DWGCODEPAGE` ANSI_1256), CRLF. | Written for DropFlow's tests. | GPL-3.0-or-later (part of DropFlow). |
 
 The HEIC fixture is used only by tests (`tests/DropFlow.Engines.Pdf.Tests/ImageToPdfTests.cs`); the subtitle samples are read by
-`tests/DropFlow.Engines.Media.Tests/Subtitles/SubtitleFormatsTests.cs` and `web/src/engine/__tests__/subtitle-formats.test.ts`. None of
+`tests/DropFlow.Engines.Media.Tests/Subtitles/SubtitleFormatsTests.cs` and `web/src/engine/__tests__/subtitle-formats.test.ts`; the DXF drawings by `tests/DropFlow.Engines.Pdf.Tests/DxfTests.cs` and
+`web/src/engine/__tests__/dxf.test.ts`. None of
 them is shipped with the product.

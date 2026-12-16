@@ -23,6 +23,12 @@ public sealed record ProcessOptions
     /// </summary>
     public Stream? StandardOutput { get; init; }
 
+    /// <summary>
+    /// Text written to the program's standard input (UTF-8, no byte order mark) before it is closed. Used for secrets such as a 7-Zip
+    /// password: on the command line other programs of the same user could read it, on the input pipe they cannot.
+    /// </summary>
+    public string? StandardInputText { get; init; }
+
     /// <summary>Max characters kept for <see cref="ProcessResult.StdOut"/>/<see cref="ProcessResult.StdErr"/> (the tail is kept).</summary>
     public int MaxCapturedChars { get; init; } = 200_000;
 }
@@ -88,7 +94,21 @@ public static class ProcessRunner
         var binary = options.StandardOutput;
         if (binary is null) process.BeginOutputReadLine();
         process.BeginErrorReadLine();
-        process.StandardInput.Close(); // engines must never wait for interactive input
+        if (options.StandardInputText is { } input)
+        {
+            var bytes = new UTF8Encoding(false).GetBytes(input);
+            try
+            {
+                await process.StandardInput.BaseStream.WriteAsync(bytes, CancellationToken.None).ConfigureAwait(false);
+                await process.StandardInput.BaseStream.FlushAsync(CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (IOException)
+            {
+                // the program ended without reading its input: its exit code tells what happened
+            }
+        }
+        try { process.StandardInput.Close(); } // engines must never wait for interactive input
+        catch (IOException) { /* already gone */ }
 
         using var timeoutCts = options.Timeout is { } t ? new CancellationTokenSource(t) : new CancellationTokenSource();
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeoutCts.Token);

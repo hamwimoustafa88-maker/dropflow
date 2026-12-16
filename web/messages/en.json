@@ -415,7 +415,11 @@
       "noPii": "No personal data found",
       "badColor": "Not a colour (#RRGGBB)",
       "barcodeInvalid": "Not valid for {kind}",
-      "barcodeCheckDigit": "Check digit should be {digit}"
+      "barcodeCheckDigit": "Check digit should be {digit}",
+      "dxfBinary": "Binary DXF: save it as ASCII DXF.",
+      "dxfInvalid": "Not a readable DXF drawing.",
+      "dxfEmpty": "The drawing is empty.",
+      "dxfTooComplex": "Drawing too large for the browser."
     },
     "sr": {
       "wheelPage": "Page {page} of {total}"

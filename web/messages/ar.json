@@ -415,7 +415,11 @@
       "noPii": "لا بيانات شخصية",
       "badColor": "ليس لوناً (#RRGGBB)",
       "barcodeInvalid": "غير صالح لـ {kind}",
-      "barcodeCheckDigit": "رقم التحقق يجب أن يكون {digit}"
+      "barcodeCheckDigit": "رقم التحقق يجب أن يكون {digit}",
+      "dxfBinary": "ملف DXF ثنائي: احفظه بصيغة DXF نصية.",
+      "dxfInvalid": "ليس رسم DXF قابلًا للقراءة.",
+      "dxfEmpty": "الرسم فارغ.",
+      "dxfTooComplex": "الرسم أكبر من طاقة المتصفح."
     },
     "sr": {
       "wheelPage": "الصفحة {page} من {total}"

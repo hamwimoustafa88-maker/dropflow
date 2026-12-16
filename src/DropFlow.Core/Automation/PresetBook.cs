@@ -25,7 +25,7 @@ public static partial class PresetBook
     public static Recipe FromOptions(string operation, IReadOnlyList<ToolOption> options, IReadOnlyDictionary<string, object?> values, string label, ToolCatalog catalog, IEnumerable<Recipe> existing)
     {
         var secret = options.Where(o => o.Kind is ToolOptionKind.Password or ToolOptionKind.Folder).Select(o => o.Key).ToHashSet();
-        var kept = values.Where(v => !secret.Contains(v.Key)).ToDictionary(v => v.Key, v => v.Value);
+        var kept = values.Where(v => !secret.Contains(v.Key) && !PasswordPrompt.IsSecretKey(v.Key)).ToDictionary(v => v.Key, v => v.Value);
         var name = UniqueName(Slug(label), existing.Select(r => r.Name));
         return new Recipe(name, [new RecipeStep(operation, kept)], Label: label, LabelAr: label, Categories: CategoriesOf(operation, catalog), OnWheel: true);
     }

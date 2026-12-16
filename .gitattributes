@@ -20,3 +20,4 @@
 # test fixtures whose exact bytes matter (legacy code pages, CRLF line endings)
 tests/samples/subtitles/** -text
 web/src/engine/__tests__/fixtures/file-tools/*.csv -text
+tests/samples/dxf/** -text

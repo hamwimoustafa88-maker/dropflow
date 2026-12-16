@@ -62,7 +62,7 @@ public sealed class ToolCatalog
     // Which category wins when an extension appears in several (e.g. "gif" is both an image and a video input). "data" comes before
     // "spreadsheet" so a JSON file gets the data wheel (YAML, XML, JSON Lines...) while CSV and TSV stay spreadsheets.
     private static readonly string[] Priority =
-        ["image", "audio", "video", "pdf", "document", "slides", "data", "spreadsheet", "epub", "comic", "subtitle", "archive", "font"];
+        ["image", "audio", "video", "pdf", "document", "slides", "data", "spreadsheet", "epub", "comic", "subtitle", "archive", "font", "cad"];
 
     private readonly Dictionary<string, CatalogCategory> _categories;
     private readonly Dictionary<string, string> _extensionToCategory = new(StringComparer.OrdinalIgnoreCase);

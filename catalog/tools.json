@@ -14,6 +14,7 @@
     { "id": "comic",       "en": "Comics",       "ar": "القصص المصوّرة", "phase": 2, "inputs": ["cbz","cbr","cb7"], "outputs": ["pdf","epub","cbz"], "engine": "dotnet", "platforms": ["windows","web"] },
     { "id": "font",        "en": "Fonts",        "ar": "الخطوط",       "phase": 4, "inputs": ["ttf","otf","woff","woff2"], "outputs": ["ttf","otf","woff","woff2","eot"], "engine": "dotnet", "platforms": ["windows","web"] },
     { "id": "subtitle",    "en": "Subtitles",    "ar": "الترجمات",     "phase": 3, "inputs": ["srt","vtt","ass","smi","lrc","ttml","dfxp","sub","sbv"], "outputs": ["srt","vtt","ass","txt","lrc","sbv"], "engine": "dotnet", "platforms": ["windows","web"] },
+    { "id": "cad",         "en": "Drawings",     "ar": "الرسومات الهندسية", "phase": 4, "inputs": ["dxf"], "outputs": ["svg","pdf","png"], "engine": "dotnet", "platforms": ["windows","web"] },
     { "id": "archive",     "en": "Archives",     "ar": "الأرشيف",      "phase": 4, "inputs": ["zip","tar","gz","tgz","rar","7z"], "outputs": ["zip","tar","gz","7z"], "engine": "7zip", "platforms": ["windows","web"] }
   ],
   "tools": [
@@ -92,6 +93,7 @@
 
     { "id": "arc.extract",    "cat": "archive", "wheel": "tools", "en": "Extract archives",     "ar": "فك الأرشيف",                  "engine": "dotnet", "platforms": ["windows","web"], "phase": 4, "tg": "archive:EXTRACT" },
     { "id": "arc.zip",        "cat": "general", "wheel": "tools", "en": "Compress to ZIP",      "ar": "ضغط إلى ZIP",                 "engine": "dotnet", "platforms": ["windows","web"], "phase": 4, "multi": true, "minFiles": 1 },
+    { "id": "arc.encrypt",  "cat": "general", "wheel": "tools", "en": "Encrypt with a password (7z AES-256)", "ar": "تشفير بكلمة مرور (7z AES-256)", "engine": "7zip", "platforms": ["windows"], "phase": 4, "multi": true, "minFiles": 1 },
 
     { "id": "gen.rename",     "cat": "general", "wheel": "tools", "en": "Batch rename",         "ar": "إعادة تسمية جماعية",          "engine": "dotnet", "platforms": ["windows", "web"], "phase": 4, "multi": true },
     { "id": "gen.hash",       "cat": "general", "wheel": "tools", "en": "File hash (MD5, SHA-256)","ar": "بصمة الملف (MD5, SHA-256)","engine": "dotnet", "platforms": ["windows","web"], "phase": 4 },

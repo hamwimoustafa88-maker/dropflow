@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using DropFlow.Core.History;
 using DropFlow.Core.Operations;
+using DropFlow.Core.Search;
 
 namespace DropFlow.App.Views;
 
@@ -16,13 +17,16 @@ internal sealed record HomeContext(
     IFileDisposer Disposer,
     Action<IReadOnlyList<string>> OpenWheel,
     Action<HistoryEntry> Retry,
-    Func<string, string> OperationName);
+    Func<string, string> OperationName,
+    IReadOnlyList<SearchItem>? Tools = null,
+    Action<SearchItem, IReadOnlyList<string>>? RunTool = null);
 
 /// <summary>
 /// DropFlow's main window (tray → Open DropFlow, or a second launch): a drop zone that opens the wheel for the dropped files, an optional
 /// list that collects files first (reorder with Alt+Up / Alt+Down, Delete removes, "Choose action" opens the wheel in that order), and the
 /// recent conversions with a thumbnail and Open / Open with / Show in folder / Retry / Undo. Retry reuses the options of that run (never a
-/// password: tools that need one ask again).
+/// password: tools that need one ask again). A search box at the top (Ctrl+K or Ctrl+F) finds any tool or conversion by name in English or
+/// Arabic, or by format ("dxf svg"), recently used ones first; picking one asks for the files and runs it like a wheel slice.
 /// </summary>
 internal sealed class HomeWindow : Window
 {
@@ -35,6 +39,10 @@ internal sealed class HomeWindow : Window
     private readonly CheckBox _collect;
     private readonly ListBox _collected = new() { MaxHeight = 180, Visibility = Visibility.Collapsed };
     private readonly Button _choose;
+    private readonly TextBox _find = new() { MinHeight = 36, Padding = new Thickness(10, 7, 10, 7), FontSize = 15 };
+    private readonly TextBlock _findHint;
+    private readonly ListBox _results = new() { MaxHeight = 300, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 4, 0, 0) };
+    private readonly TextBlock _noResults;
 
     public HomeWindow(UiKit ui, HomeContext ctx)
     {
@@ -93,7 +101,41 @@ internal sealed class HomeWindow : Window
         System.Windows.Automation.AutomationProperties.SetName(_search, ui.Loc["home.search"]);
         _search.TextChanged += (_, _) => Rebuild();
 
+        // ---- search (Ctrl+K / Ctrl+F)
+        _findHint = ui.Text(ui.Loc["home.find.hint"], 15, muted: true, wrap: false);
+        _findHint.IsHitTestVisible = false;
+        _findHint.Margin = new Thickness(12, 0, 12, 0);
+        _findHint.VerticalAlignment = VerticalAlignment.Center;
+        System.Windows.Automation.AutomationProperties.SetName(_find, ui.Loc["home.find"]);
+        System.Windows.Automation.AutomationProperties.SetHelpText(_find, ui.Loc["home.find.hint"]);
+        System.Windows.Automation.AutomationProperties.SetName(_results, ui.Loc["home.find.results"]);
+        _noResults = ui.Text(ui.Loc["home.find.none"], 13, muted: true);
+        _noResults.Visibility = Visibility.Collapsed;
+        _noResults.Margin = new Thickness(4, 6, 4, 0);
+        _find.TextChanged += (_, _) => RefreshResults();
+        _find.GotKeyboardFocus += (_, _) => RefreshResults();
+        _find.PreviewKeyDown += OnFindKey;
+        _results.PreviewKeyDown += OnResultsKey;
+        _results.MouseLeftButtonUp += (_, e) => { if (ItemAt(e.OriginalSource) is { } item) Pick(item); };
+        var findBox = new Grid { Children = { _find, _findHint } };
+        // Theme colours for the list (the stock ListBox is white with a pale selection, unreadable in dark mode).
+        _results.Background = ui.Theme.Panel;
+        _results.BorderBrush = ui.Theme.PanelBorder;
+        _results.Foreground = ui.Theme.Text;
+        _results.Padding = new Thickness(4);
+        _results.SelectionChanged += (_, _) =>
+        {
+            foreach (var li in _results.Items.OfType<ListBoxItem>()) li.Background = li.IsSelected ? ui.Theme.WedgeHover : Brushes.Transparent;
+        };
+
         var root = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
+        if (ctx.Tools is { Count: > 0 })
+        {
+            root.Children.Add(findBox);
+            root.Children.Add(_results);
+            root.Children.Add(_noResults);
+            root.Children.Add(new Border { Height = 12 });
+        }
         root.Children.Add(zone);
         root.Children.Add(_collect);
         root.Children.Add(_collected);
@@ -103,8 +145,137 @@ internal sealed class HomeWindow : Window
         root.Children.Add(_recent);
         Content = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = root };
         Activated += (_, _) => Rebuild();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.K or Key.F && ctx.Tools is { Count: > 0 })
+            {
+                _find.Focus();
+                _find.SelectAll();
+                e.Handled = true;
+            }
+        };
         Rebuild();
     }
+
+    // ------------------------------------------------------------------------------------------------------------------ search
+
+    /// <summary>Types into the search box (snapshots and tests).</summary>
+    internal void Search(string query)
+    {
+        _find.Text = query;
+        RefreshResults();
+    }
+
+    internal IReadOnlyList<SearchItem> Results => _results.Items.OfType<ListBoxItem>().Select(i => (SearchItem)i.Tag).ToList();
+
+    private IReadOnlyList<string> RecentOperations() =>
+        ToolSearch.Recent(_ctx.History.Entries.OrderByDescending(e => e.Time).Where(e => e.Success).Select(e => e.Operation));
+
+    private void RefreshResults()
+    {
+        _findHint.Visibility = _find.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
+        _results.Items.Clear();
+        if (_ctx.Tools is not { Count: > 0 } tools) return;
+        var query = _find.Text.Trim();
+        var recent = RecentOperations();
+        var found = ToolSearch.Find(tools, query, recent, 40);
+        foreach (var item in found) _results.Items.Add(ResultRow(item, recent.Contains(item.Operation)));
+        if (_results.Items.Count > 0) _results.SelectedIndex = 0;
+        _results.Visibility = _results.Items.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        _noResults.Visibility = query.Length > 0 && _results.Items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private ListBoxItem ResultRow(SearchItem item, bool recent)
+    {
+        var ui = _ui;
+        var formats = item.Formats.Count == 0 ? ui.Loc["home.find.anyFile"]
+            : string.Join(", ", item.Formats.Take(8).Select(f => f.ToUpperInvariant())) + (item.Formats.Count > 8 ? " …" : "");
+        var name = ui.Text(item.Name(ui.Loc.Language), 14, weight: FontWeights.SemiBold, wrap: false);
+        var detail = ui.Text(recent ? $"{ui.Loc["home.find.recent"]} · {formats}" : formats, 12, muted: true, wrap: false);
+        var badge = new Border
+        {
+            Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 10, 0),
+            Background = item.IsConversion ? ui.Theme.Accent : ui.Theme.Wedge,
+            Child = new TextBlock
+            {
+                Text = item.IsConversion ? "⇄" : "⚙", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Foreground = item.IsConversion ? ui.Theme.TextOnAccent : ui.Theme.Text,
+            },
+        };
+        var row = new DockPanel();
+        DockPanel.SetDock(badge, Dock.Left);
+        row.Children.Add(badge);
+        row.Children.Add(new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, detail } });
+        var li = new ListBoxItem { Tag = item, Content = row, Padding = new Thickness(8, 6, 8, 6), Template = RowTemplate, Background = Brushes.Transparent };
+        System.Windows.Automation.AutomationProperties.SetName(li, $"{item.Name(ui.Loc.Language)}, {formats}");
+        return li;
+    }
+
+    /// <summary>A plain rounded row: the selection colour comes from the theme (set on SelectionChanged), not from Windows.</summary>
+    private static readonly ControlTemplate RowTemplate = (ControlTemplate)System.Windows.Markup.XamlReader.Parse(
+        "<ControlTemplate xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" TargetType=\"ListBoxItem\">" +
+        "<Border Background=\"{TemplateBinding Background}\" CornerRadius=\"10\" Padding=\"{TemplateBinding Padding}\"><ContentPresenter/></Border>" +
+        "</ControlTemplate>");
+
+    private static SearchItem? ItemAt(object source)
+    {
+        for (var d = source as DependencyObject; d is not null; d = VisualTreeHelper.GetParent(d))
+            if (d is ListBoxItem { Tag: SearchItem item }) return item;
+        return null;
+    }
+
+    private void OnFindKey(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down when _results.Items.Count > 0:
+                _results.SelectedIndex = Math.Min(_results.Items.Count - 1, _results.SelectedIndex + 1);
+                (_results.ItemContainerGenerator.ContainerFromIndex(_results.SelectedIndex) as ListBoxItem)?.Focus();
+                e.Handled = true;
+                break;
+            case Key.Enter when (_results.SelectedItem ?? _results.Items.OfType<object>().FirstOrDefault()) is ListBoxItem { Tag: SearchItem item }:
+                Pick(item);
+                e.Handled = true;
+                break;
+            case Key.Escape when _find.Text.Length > 0:
+                _find.Clear();
+                e.Handled = true;
+                break;
+        }
+    }
+
+    private void OnResultsKey(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _results.SelectedItem is ListBoxItem { Tag: SearchItem item })
+        {
+            Pick(item);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Up && _results.SelectedIndex <= 0)
+        {
+            _find.Focus();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            _find.Focus();
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Asks for the files the picked tool takes, then runs it through the normal runner.</summary>
+    private void Pick(SearchItem item)
+    {
+        if (_ctx.RunTool is null) return;
+        var name = item.Name(_ui.Loc.Language);
+        var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = name };
+        dialog.Filter = item.Formats.Count == 0
+            ? $"{_ui.Loc["home.find.anyFile"]}|*.*"
+            : $"{name}|{string.Join(";", item.Formats.Select(f => "*." + f))}|{_ui.Loc["home.find.anyFile"]}|*.*";
+        if (dialog.ShowDialog(this) != true || dialog.FileNames.Length == 0) return;
+        _ctx.RunTool(item, dialog.FileNames);
+    }
+
 
     private void PickFiles()
     {

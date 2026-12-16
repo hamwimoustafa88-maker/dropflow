@@ -1,9 +1,9 @@
 {
   "stats": {
-    "conversions": 1257,
-    "tools": 78,
+    "conversions": 1260,
+    "tools": 79,
     "actions": 7,
-    "categories": 13
+    "categories": 14
   },
   "categories": [
     {
@@ -401,6 +401,25 @@
         "txt",
         "lrc",
         "sbv"
+      ],
+      "engine": "dotnet",
+      "platforms": [
+        "windows",
+        "web"
+      ]
+    },
+    {
+      "id": "cad",
+      "en": "Drawings",
+      "ar": "الرسومات الهندسية",
+      "phase": 4,
+      "inputs": [
+        "dxf"
+      ],
+      "outputs": [
+        "svg",
+        "pdf",
+        "png"
       ],
       "engine": "dotnet",
       "platforms": [
@@ -1364,6 +1383,20 @@
       "platforms": [
         "windows",
         "web"
+      ],
+      "phase": 4,
+      "multi": true,
+      "minFiles": 1
+    },
+    {
+      "id": "arc.encrypt",
+      "cat": "general",
+      "wheel": "tools",
+      "en": "Encrypt with a password (7z AES-256)",
+      "ar": "تشفير بكلمة مرور (7z AES-256)",
+      "engine": "7zip",
+      "platforms": [
+        "windows"
       ],
       "phase": 4,
       "multi": true,

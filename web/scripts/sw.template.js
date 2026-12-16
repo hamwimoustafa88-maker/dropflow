@@ -18,6 +18,7 @@ const SHELL_CACHE = "dropflow-shell-" + VERSION;
 const VENDOR_CACHE = "dropflow-vendor-" + VENDOR_VERSION;
 
 const SHELL_URLS = __SHELL_URLS__;
+const PALETTE = /^\/(ar|en)\/palette\.json$/;
 const VENDOR_URLS = __VENDOR_URLS__;
 const OPTIONAL_URLS = __OPTIONAL_URLS__;
 const MEDIA_CORE = "/vendor/ffmpeg/ffmpeg-core.wasm";
@@ -112,7 +113,8 @@ self.addEventListener("fetch", (event) => {
     if (APP_PAGE.test(path)) event.respondWith(appPage(request, path));
     return; // landing page and everything else: plain network, untouched
   }
-  if (path.startsWith("/_next/static/")) {
+  // /_next/static assets and the Ctrl+K palette index (/ar/palette.json, built with the same build, so the versioned shell cache fits).
+  if (path.startsWith("/_next/static/") || PALETTE.test(path)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
   } else if (path.startsWith("/vendor/") || path.startsWith("/icons/") || path.startsWith("/manifest") || path === "/icon.svg") {
     event.respondWith(cacheFirst(request, VENDOR_CACHE));

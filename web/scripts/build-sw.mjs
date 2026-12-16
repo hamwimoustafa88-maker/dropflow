@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { prerenderedHtml } from "./prerendered-html.mjs";
+import { prerenderedBody, prerenderedHtml } from "./prerendered-html.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const dist = join(root, process.env.NEXT_DIST_DIR ?? ".next");
@@ -71,7 +71,11 @@ const isOptionalVendor = (u) => /^\/vendor\/pdfjs\/(cmaps\/[^/]+\.bcmap|wasm\/[^
 const vendorRequired = vendorAll.filter((v) => isRequiredVendor(v.url)).map((v) => v.url);
 const vendorOptional = vendorAll.filter((v) => !isRequiredVendor(v.url) && isOptionalVendor(v.url)).map((v) => v.url);
 
-const shellUrls = [...new Set([...pages.map((p) => p.url), ...staticFiles.map((s) => s.url), ...small, ...icons, ...faviconRoute])];
+// 5. The Ctrl+K palette index of each locale (a static route handler), so search works offline in the installed app too.
+const palette = locales.map((l) => `/${l}/palette.json`).filter((u) => prerenderedBody(dist, u));
+if (palette.length < locales.length) console.warn("build-sw: no prerendered palette.json found for every locale; it is cached on first use instead");
+
+const shellUrls = [...new Set([...pages.map((p) => p.url), ...staticFiles.map((s) => s.url), ...small, ...icons, ...faviconRoute, ...palette])];
 const version = sha(JSON.stringify([pages, staticFiles]));
 const vendorVersion = sha(JSON.stringify(vendorAll));
 

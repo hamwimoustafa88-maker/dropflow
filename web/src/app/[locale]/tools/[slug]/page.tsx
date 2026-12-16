@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { FavoriteStar, RecordRecent } from "@/components/FavoriteStar";
+import { NetBadge } from "@/components/NetBadge";
 import { SubpageShell } from "@/components/SubpageShell";
 import { UtilityHost } from "@/components/UtilityHost";
 import { Link } from "@/i18n/navigation";
@@ -50,9 +52,16 @@ export default async function Page({ params }: Props) {
           ← {t("hub.back")}
         </Link>
         <p className="mt-6 text-sm font-semibold text-muted">{t(`categories.${tool.category}`)}</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-5xl">{t(`${slug}.name`)}</h1>
+        <div className="mt-1 flex items-start justify-between gap-4">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{t(`${slug}.name`)}</h1>
+          <FavoriteStar id={`util:${slug}`} name={t(`${slug}.name`)} className="mt-1" />
+        </div>
+        <RecordRecent id={`util:${slug}`} />
         <p className="mt-3 text-lg text-muted">{t(`${slug}.description`)}</p>
-        <p className="mt-2 text-sm text-muted">{t("common.localOnly")}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <NetBadge />
+          <p className="text-sm text-muted">{t("common.localOnly")}</p>
+        </div>
         <div className="mt-8">
           <NextIntlClientProvider locale={locale} messages={{ utilities: { common: all.common, [slug]: all[slug] } }}>
             <UtilityHost slug={slug} />

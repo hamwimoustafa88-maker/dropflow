@@ -4,7 +4,9 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, rtlLocales } from "@/i18n/routing";
+import { CommandPalette } from "@/components/CommandPalette";
 import { pageMetadata, siteMetadata } from "@/lib/seo";
+import { THEME_SCRIPT } from "@/lib/theme";
 import "../globals.css";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -50,7 +52,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   setRequestLocale(locale);
   // The web app's strings (`app` namespace) ship only with /app (its own layout); the long legal texts (`privacy`, `terms`)
   // and the <head> metadata (`meta`) are rendered on the server and never sent to the browser as JSON.
-  const SERVER_ONLY = new Set(["app", "privacy", "terms", "meta", "faq", "pairs", "cli", "steps", "glance", "news", "utilities"]);
+  const SERVER_ONLY = new Set(["app", "privacy", "terms", "meta", "faq", "pairs", "cli", "steps", "glance", "news", "utilities", "palette", "settings", "guides"]);
   const messages = Object.fromEntries(Object.entries(await getMessages()).filter(([key]) => !SERVER_ONLY.has(key)));
 
   return (
@@ -58,9 +60,18 @@ export default async function LocaleLayout({ children, params }: Props) {
       lang={locale}
       dir={rtlLocales.includes(locale) ? "rtl" : "ltr"}
       className={`${plex.variable} ${plexMono.variable}`}
+      // The theme script below may set data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        {/* A theme chosen in Settings, applied before the first paint (no flash). Inline, so its hash is in the page's CSP. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
-        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
+          {children}
+          <CommandPalette />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

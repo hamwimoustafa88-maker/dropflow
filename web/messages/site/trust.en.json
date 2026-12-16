@@ -1,0 +1,205 @@
+{
+  "ux": {
+    "tools": "Tools",
+    "settings": "Settings",
+    "search": {
+      "open": "Search",
+      "label": "Search pages, tools and conversions",
+      "placeholder": "Search tools, formats, pages…",
+      "close": "Close",
+      "none": "Nothing found",
+      "loading": "Loading…",
+      "failed": "Search needs one visit online first.",
+      "hint": "↑ ↓ move · Enter open · Esc close",
+      "results": "{count, plural, =0 {No results} one {# result} other {# results}}",
+      "groups": {
+        "favorites": "Favourites",
+        "recent": "Recent",
+        "page": "Pages",
+        "util": "Utilities",
+        "tool": "Web app tools",
+        "conv": "Conversions",
+        "pair": "Popular conversions",
+        "results": "Results"
+      }
+    },
+    "fav": {
+      "add": "Add to favourites",
+      "remove": "Remove from favourites",
+      "favorites": "Favourites",
+      "recent": "Recently used"
+    },
+    "net": {
+      "zero": "0 bytes sent to any server",
+      "some": "{count, plural, one {# request} other {# requests}} to other sites",
+      "title": "Check it yourself",
+      "body": "Open your browser's developer tools, Network tab, then use the page: requests go to this site only.",
+      "guide": "Step-by-step guide"
+    },
+    "drop": {
+      "title": "Drop to open in DropFlow",
+      "sub": "Stays on your device",
+      "failed": "Could not hand the file over. Open the web app and drop it there."
+    },
+    "chosen": {
+      "pick": "Choose files",
+      "cancel": "Cancel",
+      "label": "Chosen tool",
+      "unsupported": "{name} can't open these files",
+      "convert": "{what} → {to}"
+    }
+  },
+  "palette": {
+    "pages": {
+      "home": "Home",
+      "app": "Web app",
+      "tools": "Tools",
+      "cli": "Command line",
+      "settings": "Settings & privacy",
+      "verify": "Check that nothing is uploaded",
+      "install": "Install and use offline",
+      "compare": "Local vs cloud tools",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Use"
+    },
+    "words": {
+      "home": "start landing download windows mac linux android",
+      "app": "convert files drop wheel",
+      "tools": "utilities hub generators calculators",
+      "cli": "terminal command",
+      "settings": "theme dark light erase storage clear data favourites",
+      "verify": "network devtools upload proof privacy",
+      "install": "pwa offline iphone ipad android home screen",
+      "compare": "privacy online upload cloud",
+      "privacy": "policy",
+      "terms": "license"
+    },
+    "conversion": "{what} to {to}",
+    "pair": "{from} to {to}"
+  },
+  "settings": {
+    "metaTitle": "Settings and privacy · DropFlow",
+    "metaDescription": "Theme, and everything DropFlow keeps in your browser: see it, clear it, erase it. Nothing is ever on a server.",
+    "title": "Settings & privacy",
+    "lead": "Everything here lives in this browser only.",
+    "theme": { "title": "Theme", "system": "System", "light": "Light", "dark": "Dark" },
+    "storage": { "title": "Stored on this device", "used": "{used} used by this site", "unknown": "This browser does not report the size." },
+    "items": {
+      "prefs": { "name": "Favourites and recent", "what": "Your starred and last-used tools." },
+      "theme": { "name": "Theme", "what": "Light or dark, if you chose one." },
+      "app": { "name": "Web app choices", "what": "Wheel pins, big-file warning, engine check." },
+      "offline": { "name": "Offline app", "what": "Saved pages and engines, so the app works without internet." },
+      "handoff": { "name": "Dropped files", "what": "A file dropped on the home page waits here while the app opens, then is deleted." }
+    },
+    "clearRecent": "Clear recent",
+    "recentCleared": "Recent list cleared.",
+    "erase": {
+      "button": "Erase all local data",
+      "confirm": "Erase favourites, settings, the offline app and saved engines from this browser?",
+      "yes": "Erase everything",
+      "no": "Cancel",
+      "done": "Erased. This browser holds nothing from DropFlow now.",
+      "partial": "Erased, with problems: {list}"
+    },
+    "verify": "How to check that nothing is uploaded"
+  },
+  "guides": {
+    "verify": {
+      "metaTitle": "Check that nothing is uploaded · DropFlow",
+      "metaDescription": "Watch your browser's Network tab while you convert a file: every request stays on this site. Steps for Chrome, Edge, Firefox and Safari.",
+      "title": "See for yourself: nothing is uploaded",
+      "lead": "Your browser lists every request a page makes. Watch it while you convert.",
+      "browsers": [
+        {
+          "id": "chromium",
+          "name": "Chrome · Edge",
+          "steps": [
+            "Open the DropFlow web app.",
+            "Press F12 (Mac: ⌥ ⌘ I) and open the Network tab.",
+            "Tick “Preserve log”, then drop a file and convert it.",
+            "Read the Domain column: only this site. No request carries your file."
+          ]
+        },
+        {
+          "id": "firefox",
+          "name": "Firefox",
+          "steps": [
+            "Open the DropFlow web app.",
+            "Press Ctrl + Shift + E (Mac: ⌥ ⌘ E): the Network panel opens.",
+            "Turn on “Persist Logs”, then drop a file and convert it.",
+            "Read the Domain column: only this site. Nothing is sent with your file."
+          ]
+        },
+        {
+          "id": "safari",
+          "name": "Safari",
+          "steps": [
+            "Safari → Settings → Advanced: turn on “Show features for web developers”.",
+            "Open the web app, press ⌥ ⌘ I and choose Network.",
+            "Drop a file and convert it.",
+            "Every request goes to this site; none sends your file."
+          ]
+        }
+      ],
+      "offline": { "title": "Even stronger: go offline", "text": "Open the app once, then turn off Wi-Fi. Converting still works." },
+      "badge": { "title": "The badge", "text": "The “0 bytes” badge counts requests to other sites, as your browser reports them." },
+      "cta": "Open the web app"
+    },
+    "install": {
+      "metaTitle": "Install DropFlow and use it offline",
+      "metaDescription": "Add the DropFlow web app to your iPhone, iPad, Android phone or computer. It opens like an app and works without internet.",
+      "title": "Install it. Use it offline.",
+      "lead": "The web app installs like an app and keeps working without internet.",
+      "platforms": [
+        {
+          "id": "ios",
+          "name": "iPhone · iPad (Safari)",
+          "steps": ["Open the web app in Safari.", "Tap Share, then “Add to Home Screen”.", "Open DropFlow from the Home Screen."]
+        },
+        {
+          "id": "android",
+          "name": "Android (Chrome)",
+          "steps": ["Open the web app in Chrome.", "Tap ⋮, then “Install app”.", "Open DropFlow from your apps."]
+        },
+        {
+          "id": "desktop",
+          "name": "Computer (Chrome · Edge)",
+          "steps": ["Open the web app.", "Click the install icon in the address bar (or ⋮ → Install).", "DropFlow opens in its own window."]
+        }
+      ],
+      "offline": {
+        "title": "What works offline",
+        "items": [
+          "Pictures, PDFs, text, e-books and archives: after the first visit.",
+          "Audio and video: tap “Save media offline” once in the app.",
+          "Text recognition and background removal: after their first use."
+        ]
+      },
+      "cta": "Open the web app"
+    },
+    "compare": {
+      "metaTitle": "Local tools vs upload-based online tools · DropFlow",
+      "metaDescription": "Where does your file go? A plain comparison of local tools (in your browser or on your computer) and tools that upload your file.",
+      "title": "Local or cloud?",
+      "lead": "Where your file goes decides the rest.",
+      "cols": { "aspect": "Aspect", "local": "Local tools (browser or desktop)", "cloud": "Upload-based online tools" },
+      "rows": [
+        { "k": "Your file", "local": "Stays on your device", "cloud": "Copied to a server" },
+        { "k": "Privacy", "local": "Nothing to leak", "cloud": "Depends on their policy" },
+        { "k": "File size", "local": "What your device can open", "cloud": "Upload limits" },
+        { "k": "Speed", "local": "Starts at once", "cloud": "Waits for upload and download" },
+        { "k": "Offline", "local": "Works", "cloud": "Does not work" },
+        { "k": "Account", "local": "None", "cloud": "Often needed" }
+      ],
+      "points": [
+        { "t": "Private", "d": "No copy of your file anywhere else." },
+        { "t": "Big files", "d": "No upload cap: your device is the limit." },
+        { "t": "Fast", "d": "Nothing to upload, nothing to wait for." },
+        { "t": "Offline", "d": "On a plane, in the field, behind a firewall." }
+      ],
+      "when": { "title": "When the cloud makes sense", "text": "Working on the same file with others, a very weak device, or a format only a server handles." },
+      "cta": "Try it in your browser",
+      "verify": "Check it yourself"
+    }
+  }
+}

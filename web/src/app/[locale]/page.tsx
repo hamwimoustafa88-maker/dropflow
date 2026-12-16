@@ -22,6 +22,7 @@ import { SiteCredit } from "@/components/SiteCredit";
 import { Steps } from "@/components/Steps";
 import { WhatsNew } from "@/components/WhatsNew";
 import { AtAGlance } from "@/components/AtAGlance";
+import { LandingDrop } from "@/components/LandingDrop";
 import { PAIRS, formatName } from "@/lib/pairs";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -202,6 +203,7 @@ export default async function Home({ params }: Props) {
         <Cta />
       </main>
       <Footer />
+      <LandingDrop />
     </>
   );
 }

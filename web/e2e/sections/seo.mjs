@@ -20,9 +20,11 @@ const PAIR_PATHS = JSON.parse(readFileSync(new URL("../../src/data/pairs.json", 
 // Utility pages (src/data/utilities/*.json, one file per group) and their hub /tools.
 const UTILITY_DIR = new URL("../../src/data/utilities/", import.meta.url);
 const UTILITY_PATHS = ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, UTILITY_DIR), "utf8")).map((u) => `/tools/${u.slug}`))];
-const ALL_PATHS = ["", "/app", "/cli", "/privacy", "/terms", ...PAIR_PATHS, ...UTILITY_PATHS];
+// Settings, guides and the comparison page (src/data/site-pages.json).
+const SITE_PATHS = JSON.parse(readFileSync(new URL("../../src/data/site-pages.json", import.meta.url), "utf8")).pages;
+const ALL_PATHS = ["", "/app", "/cli", "/privacy", "/terms", ...SITE_PATHS, ...PAIR_PATHS, ...UTILITY_PATHS];
 const ALL_PAGES = ALL_PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
-const PATHS = ["", "/app", "/cli", "/privacy", "/terms", "/convert/heic-to-jpg", "/convert/pdf-to-word"];
+const PATHS = ["", "/app", "/cli", "/privacy", "/terms", "/convert/heic-to-jpg", "/convert/pdf-to-word", "/settings", "/guides/verify-no-upload"];
 const PAGES = PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
 // The footer line "© 2026 DropFlow. All rights reserved." is the owner's wording (2026-10-23); the software itself is still GPL, never "proprietary".
 const RIGHTS = /proprietary|برنامج مملوك/i;

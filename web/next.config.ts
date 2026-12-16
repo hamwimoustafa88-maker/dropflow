@@ -76,7 +76,10 @@ const UTILITY_DIR = [typeof __dirname !== "undefined" ? join(__dirname, "src", "
 const UTILITY_PAGES: string[] = UTILITY_DIR
   ? ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => (JSON.parse(readFileSync(join(UTILITY_DIR, f), "utf8")) as { slug: string }[]).map((u) => `/tools/${u.slug}`))]
   : [];
-const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...PAIR_PAGES, ...UTILITY_PAGES];
+// Settings, guides and the comparison page (src/data/site-pages.json).
+const SITE_PAGES_FILE = [typeof __dirname !== "undefined" ? join(__dirname, "src", "data", "site-pages.json") : "", join(process.cwd(), "src", "data", "site-pages.json"), join(process.cwd(), "web", "src", "data", "site-pages.json")].find((f) => f && existsSync(f));
+const SITE_PAGES: string[] = SITE_PAGES_FILE ? (JSON.parse(readFileSync(SITE_PAGES_FILE, "utf8")).pages as string[]) : [];
+const HASHED_PAGES = ["", "/privacy", "/terms", "/cli", ...SITE_PAGES, ...PAIR_PAGES, ...UTILITY_PAGES];
 // Looked up next to this file first: a build tool may evaluate the config with another working directory (Vercel did).
 const HASH_FILE = [
   typeof __dirname !== "undefined" ? join(__dirname, "csp-hashes.json") : "",

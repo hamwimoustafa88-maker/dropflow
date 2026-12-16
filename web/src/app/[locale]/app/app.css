@@ -6,11 +6,16 @@
   --ok: #0b7a4b;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --danger: #ff8b7b;
     --warn: #f2b54d;
     --ok: #46c98f;
   }
+}
+:root[data-theme="dark"] {
+  --danger: #ff8b7b;
+  --warn: #f2b54d;
+  --ok: #46c98f;
 }
 
 .drop-card {

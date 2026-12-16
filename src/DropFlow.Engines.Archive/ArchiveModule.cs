@@ -16,6 +16,7 @@ public static class ArchiveModule
     public static IReadOnlyList<IConverter> Create(IEngineProvider engines) =>
     [
         new ArchiveConverter(engines),
+        new EncryptConverter(engines),
         new HashConverter(),
         new Base64Converter(),
         new RenameConverter(),

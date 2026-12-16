@@ -142,4 +142,19 @@ public class OptionFormTests
     [Fact]
     public void Label_keys_fall_back_from_the_operation_to_the_generic_key() =>
         Assert.Equal(["opt.pdf.protect.password", "opt.password"], OptionForm.LabelKeys("pdf.protect", new ToolOption("password", ToolOptionKind.Password)));
+
+    [Fact]
+    public void A_confirm_field_must_repeat_its_password_exactly()
+    {
+        ToolOption[] options = [new("password", ToolOptionKind.Password, Required: true), new("passwordConfirm", ToolOptionKind.Password, Required: true)];
+        var (_, errors) = OptionForm.Validate(options, new Dictionary<string, string?> { ["password"] = "Same one ", ["passwordConfirm"] = "Same one" });
+        Assert.Equal([new OptionError("passwordConfirm", "mismatch")], errors);
+
+        var (values, ok) = OptionForm.Validate(options, new Dictionary<string, string?> { ["password"] = " كلمة ", ["passwordConfirm"] = " كلمة " });
+        Assert.Empty(ok);
+        Assert.Equal(" كلمة ", values["password"]);   // passwords are never trimmed
+
+        var (_, missing) = OptionForm.Validate(options, new Dictionary<string, string?> { ["password"] = "abc", ["passwordConfirm"] = "" });
+        Assert.Equal([new OptionError("passwordConfirm", "required")], missing);
+    }
 }

@@ -115,6 +115,7 @@ public class ModuleTests
         Assert.Equal(WedgeState.NeedsEngine, states["convert:7z"]);
         Assert.Equal(WedgeState.Ready, states["convert:tar"]);
         Assert.Equal(WedgeState.Ready, states["convert:gz"]);
-        Assert.All(wheel.Tools, t => Assert.Equal(WedgeState.Ready, t.State));
+        Assert.All(wheel.Tools.Where(t => t.Operation != "arc.encrypt"), t => Assert.Equal(WedgeState.Ready, t.State));
+        Assert.Equal(WedgeState.NeedsEngine, wheel.Tools.Single(t => t.Operation == "arc.encrypt").State);   // writing 7z needs 7-Zip
     }
 }

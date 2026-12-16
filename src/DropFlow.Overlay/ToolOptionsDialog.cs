@@ -58,6 +58,9 @@ public sealed class ToolOptionsDialog : Window
         Loaded += (_, _) => Activate();
     }
 
+    /// <summary>The strength line under a new password (null when the dialog has none); internal for tests.</summary>
+    internal TextBlock? StrengthHint { get; private set; }
+
     /// <summary>The validated values after the user pressed Run; null when cancelled.</summary>
     public IReadOnlyDictionary<string, object?>? Result { get; private set; }
 
@@ -140,8 +143,19 @@ public sealed class ToolOptionsDialog : Window
             case ToolOptionKind.Password:
             {
                 var pw = new PasswordBox { MinHeight = 32, Padding = new Thickness(6, 5, 6, 5) };
+                System.Windows.Automation.AutomationProperties.SetName(pw, Label(option));
                 group.Children.Add(pw);
                 _readers[option.Key] = () => pw.Password;
+                // A new password (one with a "type it again" field): show how strong it is and that it is never kept.
+                if (_options.Any(o => o.Key == option.Key + OptionForm.ConfirmSuffix))
+                {
+                    var strength = new TextBlock { Text = _loc["pw.strength.0"], Foreground = _theme.TextMuted, FontSize = 12, Margin = new Thickness(0, 4, 0, 0) };
+                    System.Windows.Automation.AutomationProperties.SetLiveSetting(strength, System.Windows.Automation.AutomationLiveSetting.Polite);
+                    pw.PasswordChanged += (_, _) => strength.Text = _loc["pw.strength." + PasswordStrength.Rate(pw.Password)];
+                    group.Children.Add(strength);
+                    group.Children.Add(new TextBlock { Text = _loc["pw.strength.note"], Foreground = _theme.TextMuted, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) });
+                    StrengthHint = strength;
+                }
                 break;
             }
             case ToolOptionKind.Number when option.Min is { } min && option.Max is { } max && max - min <= 1000:

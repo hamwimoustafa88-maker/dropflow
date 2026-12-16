@@ -22,7 +22,7 @@ public sealed record HistoryEntry(
     {
         if (values is null || values.Count == 0) return null;
         var secret = specs.Where(o => o.Kind is ToolOptionKind.Password or ToolOptionKind.Folder).Select(o => o.Key).ToHashSet();
-        var kept = values.Where(v => !secret.Contains(v.Key) && v.Value is null or string or bool or int or long or double or float or decimal)
+        var kept = values.Where(v => !secret.Contains(v.Key) && !Operations.PasswordPrompt.IsSecretKey(v.Key) && v.Value is null or string or bool or int or long or double or float or decimal)
             .ToDictionary(v => v.Key, v => v.Value is int or long or float or decimal ? Convert.ToDouble(v.Value, System.Globalization.CultureInfo.InvariantCulture) : v.Value);
         return kept.Count == 0 ? null : kept;
     }

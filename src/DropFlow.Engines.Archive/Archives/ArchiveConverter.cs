@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using DropFlow.Core.Localization;
 using DropFlow.Core.Operations;
 using DropFlow.Core.Output;
 using DropFlow.Engines.Common;
@@ -66,6 +67,10 @@ public sealed class ArchiveConverter(IEngineProvider engines) : IConverter
             if (!OutputFormats.Contains(target)) return ConversionResult.Fail($"Cannot create .{target} archives.");
             return await Task.Run(() => Convert(job, input, target, progress, cancellationToken), cancellationToken).ConfigureAwait(false);
         }
+        catch (ArchiveException ex) when (ex.Problem == ArchiveProblem.Encrypted)
+        {
+            return ConversionResult.Fail(PasswordNote(job));
+        }
         catch (ArchiveException ex)
         {
             return ConversionResult.Fail(ex.Message);
@@ -73,12 +78,18 @@ public sealed class ArchiveConverter(IEngineProvider engines) : IConverter
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException || ArchiveSource.IsReadFailure(ex))
         {
             // Mid-read failures: a wrong password and a damaged archive look alike to the reader, so say both.
-            var name = Path.GetFileName(job.Inputs[0]);
             return ConversionResult.Fail(ex.Message.Contains("password", StringComparison.OrdinalIgnoreCase)
-                ? $"The password for '{name}' is wrong, or the archive is damaged ({ex.Message})."
+                ? PasswordNote(job)
                 : $"The archive could not be processed: {ex.Message}");
         }
     }
+
+    /// <summary>
+    /// "This archive needs a password" or "the password is wrong (or the archive is damaged)", as translatable notes the app recognises
+    /// (<see cref="PasswordPrompt"/>): it then asks for the password and runs the job again.
+    /// </summary>
+    private static string PasswordNote(ConversionJob job) =>
+        NoteText.Key(string.IsNullOrEmpty(job.GetString("password")) ? PasswordPrompt.NeededKey : PasswordPrompt.WrongKey, Path.GetFileName(job.Inputs[0]));
 
     // ---------------------------------------------------------------- extract
 

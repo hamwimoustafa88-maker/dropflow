@@ -169,7 +169,7 @@ describe("options()", () => {
       }
     }
     const resize = c.options("img.resize");
-    expect(resize.map((o) => o.key)).toEqual(["width", "height", "keepRatio"]);
+    expect(resize.map((o) => o.key)).toEqual(["width", "height", "keepRatio", "preset", "fit", "background"]);
     expect(c.options("img.crop")[0]).toMatchObject({ key: "ratio", default: "1:1" });
     expect(c.options("img.metadata")[0]).toMatchObject({ key: "action", default: "view", choices: ["view", "remove"] });
     expect(c.options("img.to-pdf")[0]).toMatchObject({ key: "page", default: "fit", choices: ["fit", "a4"] });

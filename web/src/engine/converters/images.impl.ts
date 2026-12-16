@@ -17,6 +17,7 @@ import {
   type MetaKind,
 } from "../lib/image-formats";
 import { containRect, cropRect, parseRatio, resizeDims, searchQuality } from "../lib/image-math";
+import { padRect, socialSize } from "../lib/social-sizes";
 import { buildImagePdf, type PdfPage } from "../lib/image-pdf";
 import { formatReport } from "../lib/image-report";
 import { findMetadata, needsReencode, readPngText, stripLossless } from "../lib/strip-meta";
@@ -155,14 +156,38 @@ async function compressOne(file: File, ext: string, job: Job, signal: AbortSigna
 }
 
 async function resizeOne(file: File, ext: string, job: Job, signal: AbortSignal): Promise<File[]> {
-  const w = Math.floor(num(job.options.width, 0));
-  const h = Math.floor(num(job.options.height, 0));
+  // a social-media size sets the box and fills it (cover) unless "fit with a background" was chosen
+  const social = socialSize(str(job.options.preset, "none"));
+  const w = social ? social.width : Math.floor(num(job.options.width, 0));
+  const h = social ? social.height : Math.floor(num(job.options.height, 0));
   const keep = bool(job.options.keepRatio, true);
-  const fmt = sameFormatForEdit(ext, getImageCaps());
+  let fit = str(job.options.fit, "inside");
+  if (social && fit === "inside") fit = "cover";
+  // social pictures are shared as JPG, like the Windows presets
+  const fmt = social ? "jpg" : sameFormatForEdit(ext, getImageCaps());
   const mime = mimeForExt(fmt)!;
   const dec = await decodeImage(file, ext);
   try {
     throwIfAborted(signal);
+    if ((fit === "cover" || fit === "pad") && w > 0 && h > 0) {
+      let canvas: AnyCanvas;
+      if (fit === "cover") {
+        canvas = drawScaled(dec, w, h, { flatten: fmt === "jpg", region: cropRect(dec.width, dec.height, w, h) });
+      } else {
+        const bg = str(job.options.background, "#ffffff").trim() || "#ffffff";
+        const r = padRect(dec.width, dec.height, w, h);
+        const inner = drawScaled(dec, r.width, r.height);
+        canvas = makeCanvas(w, h);
+        const ctx = get2d(canvas);
+        if (bg.toLowerCase() !== "transparent" || fmt === "jpg") {
+          ctx.fillStyle = bg.toLowerCase() === "transparent" ? "#ffffff" : bg;
+          ctx.fillRect(0, 0, w, h);
+        }
+        ctx.drawImage(inner as CanvasImageSource, r.x, r.y);
+      }
+      const blob = await canvasToBlob(canvas, mime, fmt === "png" ? undefined : social ? 0.9 : DEFAULT_QUALITY);
+      return [asFile(blob, `${stemOf(file.name)}.${fmt}`, mime)];
+    }
     const dims = resizeDims(dec.width, dec.height, w, h, keep);
     if (!dims) throw new ConvertError("invalidSize");
     const canvas = drawScaled(dec, dims.width, dims.height, { flatten: fmt === "jpg" });

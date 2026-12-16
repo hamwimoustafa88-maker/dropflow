@@ -1,0 +1,72 @@
+[
+  {
+    "id": "email",
+    "text": "Write to sami.k+news@example.co.uk or info@dropflow.dev.",
+    "label": "Write to [EMAIL] or [EMAIL].",
+    "stars": "Write to ****.*+****@*******.**.** or ****@********.***.",
+    "partial": "Write to s***@example.co.uk or i***@dropflow.dev."
+  },
+  {
+    "id": "phones-lb",
+    "text": "اتصل على 03 123 456 أو 71-234567 أو +961 70 123 456 أو 00961 1 234 567.",
+    "label": "اتصل على [PHONE] أو [PHONE] أو [PHONE] أو [PHONE].",
+    "stars": "اتصل على ** *** *** أو **-****** أو +*** ** *** *** أو ***** * *** ***.",
+    "partial": "اتصل على ** *** *56 أو **-****67 أو +*** ** *** *56 أو ***** * *** *67."
+  },
+  {
+    "id": "phones-arabic-digits",
+    "text": "رقمي ٠٣ ١٢٣ ٤٥٦ والسعودي ٠٥٠١٢٣٤٥٦٧ و(01) 234 567",
+    "label": "رقمي [PHONE] والسعودي [PHONE] و[PHONE]",
+    "stars": "رقمي ** *** *** والسعودي ********** و(**) *** ***",
+    "partial": "رقمي ** *** *٥٦ والسعودي ********٦٧ و(**) *** *67"
+  },
+  {
+    "id": "phones-gulf",
+    "text": "UAE 050 123 4567, Kuwait 5555 1234, Qatar +974 3312 3456",
+    "label": "UAE [PHONE], Kuwait [PHONE], Qatar [PHONE]",
+    "stars": "UAE *** *** ****, Kuwait **** ****, Qatar +*** **** ****",
+    "partial": "UAE *** *** **67, Kuwait **** **34, Qatar +*** **** **56"
+  },
+  {
+    "id": "not-phones",
+    "text": "On 2026-12-16 we paid 1,250,000 LBP; order 12345; version 10.0.19045",
+    "label": "On 2026-12-16 we paid 1,250,000 LBP; order 12345; version 10.0.19045",
+    "stars": "On 2026-12-16 we paid 1,250,000 LBP; order 12345; version 10.0.19045",
+    "partial": "On 2026-12-16 we paid 1,250,000 LBP; order 12345; version 10.0.19045"
+  },
+  {
+    "id": "iban",
+    "text": "IBAN: LB62 0999 0000 0001 0019 0122 9114 and GB82WEST12345698765432 but not GB82WEST12345698765433",
+    "label": "IBAN: [IBAN] and [IBAN] but not GB82WEST12345698765433",
+    "stars": "IBAN: **** **** **** **** **** **** **** and ********************** but not GB82WEST12345698765433",
+    "partial": "IBAN: LB** **** **** **** **** **** 9114 and GB****************5432 but not GB82WEST12345698765433"
+  },
+  {
+    "id": "cards",
+    "text": "Visa 4111 1111 1111 1111, bad 4111 1111 1111 1112, Amex 378282246310005",
+    "label": "Visa [CARD], bad 4111 1111 1111 1112, Amex [CARD]",
+    "stars": "Visa **** **** **** ****, bad 4111 1111 1111 1112, Amex ***************",
+    "partial": "Visa **** **** **** 1111, bad 4111 1111 1111 1112, Amex ***********0005"
+  },
+  {
+    "id": "ips",
+    "text": "Server 192.168.1.10, v6 2001:db8:85a3::8a2e:370:7334, not 999.1.1.1 or 1.2.3.4.5",
+    "label": "Server [IP], v6 [IP], not 999.1.1.1 or 1.2.3.4.5",
+    "stars": "Server ***.***.*.**, v6 ****:***:****::****:***:****, not 999.1.1.1 or 1.2.3.4.5",
+    "partial": "Server 192.***.*.**, v6 2001:***:****::****:***:****, not 999.1.1.1 or 1.2.3.4.5"
+  },
+  {
+    "id": "urls",
+    "text": "See https://user:pa55@example.com/a?id=7&token=abc123&x=1#sig=zzz and https://example.com/plain.",
+    "label": "See https://[SECRET]@example.com/a?id=7&token=[SECRET]&x=1#sig=[SECRET] and https://example.com/plain.",
+    "stars": "See https://****:****@example.com/a?id=7&token=******&x=1#sig=*** and https://example.com/plain.",
+    "partial": "See https://***@example.com/a?id=7&token=***&x=1#sig=*** and https://example.com/plain."
+  },
+  {
+    "id": "mixed-ar",
+    "text": "العميل: سامي، البريد: sami@mail.com، الهاتف: +961 3 123 456، البطاقة 5555 5555 5555 4444",
+    "label": "العميل: سامي، البريد: [EMAIL]، الهاتف: [PHONE]، البطاقة [CARD]",
+    "stars": "العميل: سامي، البريد: ****@****.***، الهاتف: +*** * *** ***، البطاقة **** **** **** ****",
+    "partial": "العميل: سامي، البريد: s***@mail.com، الهاتف: +*** * *** *56، البطاقة **** **** **** 4444"
+  }
+]

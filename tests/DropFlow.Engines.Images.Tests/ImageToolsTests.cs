@@ -318,6 +318,36 @@ public class ImageToolsTests
         Assert.NotNull(r.Note);
     }
 
+    [Fact]
+    public async Task Resize_cover_fills_the_exact_size_even_when_it_must_enlarge()
+    {
+        using var dir = new TempDir();
+        var png = Samples.Png(dir.Combine("صورة.png"), 100, 60);
+        var r = await Run("img.resize", [png], new() { ["width"] = 1280d, ["height"] = 720d, ["fit"] = "cover", ["noUpscale"] = false });
+        Assert.True(r.Success, r.Error);
+        using var result = new MagickImage(r.Outputs.Single());
+        Assert.Equal((1280u, 720u), (result.Width, result.Height));
+    }
+
+    [Fact]
+    public async Task Resize_pad_keeps_the_whole_picture_on_the_background()
+    {
+        using var dir = new TempDir();
+        var png = Samples.Png(dir.Combine("p.png"), 100, 50);
+        var r = await Run("img.resize", [png], new() { ["width"] = 200d, ["height"] = 200d, ["fit"] = "pad", ["background"] = "#ff0000" });
+        Assert.True(r.Success, r.Error);
+        using var result = new MagickImage(r.Outputs.Single());
+        Assert.Equal((200u, 200u), (result.Width, result.Height));
+        var corner = result.GetPixels().GetPixel(0, 0).ToColor()!;
+        Assert.Equal((255, 0, 0), ((int)corner.R, (int)corner.G, (int)corner.B));
+    }
+
+    [Theory]
+    [InlineData(1000u, 500u, 1080u, 1080u, true, 2160u, 1080u, 540, 0)]
+    [InlineData(1000u, 500u, 1080u, 1080u, false, 1080u, 540u, 0, 270)]
+    public void Box_plans(uint w, uint h, uint bw, uint bh, bool cover, uint sw, uint sh, int x, int y) =>
+        Assert.Equal((sw, sh, x, y), ResizeTool.BoxPlan(w, h, bw, bh, cover));
+
     // ---------- edit ----------
 
     [Fact]

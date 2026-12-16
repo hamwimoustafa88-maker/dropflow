@@ -21,6 +21,7 @@ export interface WorkRequest {
   operation: string;
   files: File[];
   options: OptionValues;
+  locale?: string;
 }
 
 /** Messages worker -> main. */

@@ -166,6 +166,6 @@ describe("photo converter manifest", () => {
     expect(keys("img.background")).toEqual(["background=#ffffff", "aspect=original", "padding=8", "radius=0", "shadow=false"]);
     expect(keys("img.redact")).toEqual(["regions=", "style=solid", "color=#000000"]);
     expect(keys("img.collage")).toEqual(["layout=grid", "columns=0", "cell=600", "spacing=16", "radius=0", "background=#ffffff", "format=jpg"]);
-    expect(photoConverter.options("img.qr")).toEqual([]);
+    expect(photoConverter.options("img.qr").map((o) => o.key)).toEqual(["mode", "symbology", "text", "format", "showText"]);
   });
 });

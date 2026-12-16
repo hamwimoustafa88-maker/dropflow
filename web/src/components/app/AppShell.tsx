@@ -398,7 +398,7 @@ export function AppShell() {
 
   const start = useCallback(
     (wedge: Wedge, options: OptionValues) => {
-      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi });
+      session?.submit({ operation: wedge.operation, files, options, multi: wedge.multi, locale });
       setPending(null);
       setFocusToken((n) => n + 1);
       // On narrow screens the activity list sits below the wheel: bring it into view (no-op when already visible).
@@ -406,7 +406,7 @@ export function AppShell() {
         activityRef.current?.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }),
       );
     },
-    [session, files],
+    [session, files, locale],
   );
 
   const runAction = useCallback(

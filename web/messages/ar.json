@@ -408,7 +408,14 @@
       "bookDrm": "محمي بإدارة الحقوق الرقمية (DRM)",
       "bookEmpty": "لا يوجد نص في هذا الكتاب",
       "comicEmpty": "لا توجد صور في هذه القصة المصوّرة",
-      "comicArchive": "القصص بصيغة RAR أو 7z تحتاج تطبيق ويندوز"
+      "comicArchive": "القصص بصيغة RAR أو 7z تحتاج تطبيق ويندوز",
+      "notText": "{name} ليس ملفاً نصياً",
+      "needExactlyTwo": "اختر ملفين اثنين بالضبط",
+      "noPiiKinds": "اختر نوعاً واحداً على الأقل",
+      "noPii": "لا بيانات شخصية",
+      "badColor": "ليس لوناً (#RRGGBB)",
+      "barcodeInvalid": "غير صالح لـ {kind}",
+      "barcodeCheckDigit": "رقم التحقق يجب أن يكون {digit}"
     },
     "sr": {
       "wheelPage": "الصفحة {page} من {total}"
@@ -446,12 +453,17 @@
       "img_redact": "تعتيم",
       "img_collage": "كولاج",
       "img_icons": "أيقونات",
-      "img_qr": "قراءة QR",
+      "img_qr": "QR وباركود",
       "img_ocr": "نص (OCR)",
       "img_remove_bg": "إزالة الخلفية",
       "gen_rename": "إعادة تسمية",
       "data_to_vcard": "إنشاء جهات اتصال",
-      "data_to_ical": "إنشاء تقويم"
+      "data_to_ical": "إنشاء تقويم",
+      "gen_inspect": "فحص الملف",
+      "gen_duplicates": "البحث عن المكرر",
+      "txt_compare": "مقارنة نصين",
+      "txt_redact_pii": "إخفاء البيانات الشخصية",
+      "aud_waveform": "صورة الموجة"
     },
     "opt": {
       "quality": "الجودة",
@@ -514,7 +526,22 @@
       "regex": "تعبير نمطي",
       "ignoreCase": "تجاهل حالة الأحرف",
       "case": "حالة الأحرف",
-      "trim": "حذف المسافات الزائدة"
+      "trim": "حذف المسافات الزائدة",
+      "fixExtension": "نسخة مصحّحة",
+      "language": "لغة التقرير",
+      "includeEmpty": "احسب الملفات الفارغة",
+      "ignoreWhitespace": "تجاهل المسافات",
+      "email": "عناوين البريد",
+      "phone": "أرقام الهواتف",
+      "iban": "حسابات IBAN",
+      "card": "أرقام البطاقات",
+      "ip": "عناوين IP",
+      "url": "أسرار في الروابط",
+      "mask": "طريقة الإخفاء",
+      "axis": "محور زمني",
+      "preset": "مقاس التواصل الاجتماعي",
+      "symbology": "نوع الباركود",
+      "showText": "النص تحت الخطوط"
     },
     "optOp": {
       "pdf_page_numbers": {
@@ -535,7 +562,8 @@
       "format": {
         "same": "كما هي",
         "n": "3",
-        "n_of_total": "3 / 12"
+        "n_of_total": "3 / 12",
+        "svg": "SVG"
       },
       "action": {
         "view": "عرض",
@@ -562,7 +590,9 @@
       },
       "mode": {
         "encode": "ترميز",
-        "decode": "فك الترميز"
+        "decode": "فك الترميز",
+        "read": "قراءة الرمز",
+        "barcode": "إنشاء باركود"
       },
       "filter": {
         "none": "بلا",
@@ -582,7 +612,9 @@
       "style": {
         "solid": "لون ثابت",
         "blur": "تمويه",
-        "pixelate": "بكسلة"
+        "pixelate": "بكسلة",
+        "mirrored": "متناظر",
+        "bars": "أعمدة"
       },
       "layout": {
         "grid": "شبكة",
@@ -592,7 +624,9 @@
       },
       "fit": {
         "contain": "احتواء",
-        "cover": "ملء"
+        "cover": "ملء",
+        "inside": "احتواء",
+        "pad": "احتواء مع خلفية"
       },
       "lang": {
         "auto": "عربي + إنجليزي",
@@ -610,6 +644,31 @@
         "upper": "أحرف كبيرة",
         "title": "كبير لكل كلمة",
         "sentence": "كبير للجملة"
+      },
+      "language": {
+        "auto": "لغة الموقع",
+        "en": "الإنجليزية",
+        "ar": "العربية"
+      },
+      "mask": {
+        "label": "وسم [EMAIL]",
+        "stars": "نجوم ****",
+        "partial": "جزئياً"
+      },
+      "symbology": {
+        "code128": "Code 128",
+        "ean13": "EAN-13"
+      },
+      "preset": {
+        "none": "بدون",
+        "youtube_thumbnail": "يوتيوب 1280×720",
+        "open_graph": "معاينة رابط 1200×630",
+        "instagram_post": "إنستغرام 1080×1080",
+        "instagram_portrait": "إنستغرام 1080×1350",
+        "instagram_story": "قصة إنستغرام 1080×1920",
+        "x_header": "غلاف X 1500×500",
+        "linkedin_banner": "لينكدإن 1584×396",
+        "whatsapp_status": "حالة واتساب 1080×1920"
       }
     },
     "ph": {

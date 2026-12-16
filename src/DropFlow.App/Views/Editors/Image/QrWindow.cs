@@ -16,6 +16,8 @@ namespace DropFlow.App.Views.Editors;
 /// QR codes (img.qr). Create: text, link or Wi-Fi; module and eye shapes, gradient, eye colour, transparent background, a logo on a
 /// plate (error correction then goes to H automatically), PNG and/or SVG. The preview is rendered by the engine's
 /// <see cref="QrDesigner"/> and decoded again with ZXing on every change, so "scans correctly" is a real check, not a guess.
+/// Barcodes: Code 128, EAN-13, UPC-A, Code 39 and ITF in the same window (colours, size and PNG/SVG apply; <see cref="Barcodes"/>), checked by
+/// reading the preview back the same way.
 /// Read: when the dropped file is a picture, the code inside it is shown and can be saved as text.
 /// </summary>
 internal sealed class QrWindow : VisualEditorWindow
@@ -60,6 +62,13 @@ internal sealed class QrWindow : VisualEditorWindow
     private string _format = "png";
     private string? _readText;
     private bool _lastScans;
+    private string _symbology = "qr";
+    private bool _showText = true;
+    private readonly StackPanel _qrOnly = new();
+    private readonly StackPanel _contentKinds = new();
+    private readonly StackPanel _barcodeOnly = new();
+    private Action<string>? _selectSymbology;
+    private UIElement? _shapesGroup, _logoGroup, _levelLabel, _levelPicker, _eyeCheck;
 
     public QrWindow(UiKit ui, IReadOnlyList<string> files) : base(ui, ui.Loc["editor.qr.title"], files)
     {
@@ -79,10 +88,22 @@ internal sealed class QrWindow : VisualEditorWindow
         _read.Children.Add(ui.Card(_decoded, 10));
         Side.Children.Add(_read);
 
+        // ---- create: kind of code (QR or a linear barcode)
+        _create.Children.Add(EditorControls.Label(ui, ui.Loc["opt.img.qr.symbology"]));
+        var symbologies = new[] { ("qr", "QR"), ("code128", "Code 128"), ("ean13", "EAN-13"), ("upca", "UPC-A"), ("code39", "Code 39"), ("itf", "ITF") }
+            .Select(s => (s.Item2, s.Item1));
+        var symbologyPicker = EditorControls.Segmented(ui, symbologies, _symbology, s => { _symbology = s; ShowSymbology(); Render(); });
+        _selectSymbology = symbologyPicker.Select;
+        _create.Children.Add(symbologyPicker.Panel);
+        _barcodeOnly.Children.Add(ui.Text(ui.Loc["editor.barcode.hint.code128"], 12, muted: true));
+        _barcodeOnly.Children.Add(EditorControls.Check(ui, ui.Loc["opt.img.qr.showText"], _showText, v => { _showText = v; Render(); }));
+        _create.Children.Add(_barcodeOnly);
+
         // ---- create: content
-        _create.Children.Add(EditorControls.Label(ui, ui.Loc["editor.qr.content"]));
+        _contentKinds.Children.Add(EditorControls.Label(ui, ui.Loc["editor.qr.content"]));
         var contents = new[] { "text", "link", "wifi" }.Select(c => (ui.Loc["editor.qr.content." + c], c));
-        _create.Children.Add(EditorControls.Segmented(ui, contents, _content, c => { _content = c; ShowContent(); Render(); }).Panel);
+        _contentKinds.Children.Add(EditorControls.Segmented(ui, contents, _content, c => { _content = c; ShowContent(); Render(); }).Panel);
+        _create.Children.Add(_contentKinds);
 
         _textPanel.Children.Add(_text);
         _linkPanel.Children.Add(_link);
@@ -103,7 +124,8 @@ internal sealed class QrWindow : VisualEditorWindow
         shapes.Children.Add(EditorControls.Segmented(ui, Enum.GetValues<QrModuleShape>().Select(m => (ui.Loc["opt.img.qr.modules." + m.ToString().ToLowerInvariant()], m)), _modules, m => { _modules = m; Render(); }).Panel);
         shapes.Children.Add(EditorControls.Label(ui, ui.Loc["opt.img.qr.eyes"]));
         shapes.Children.Add(EditorControls.Segmented(ui, Enum.GetValues<QrEyeShape>().Select(m => (ui.Loc["opt.img.qr.eyes." + m.ToString().ToLowerInvariant()], m)), _eyes, m => { _eyes = m; Render(); }).Panel);
-        _create.Children.Add(EditorControls.Group(ui, ui.Loc["editor.qr.shapes"], shapes));
+        _shapesGroup = EditorControls.Group(ui, ui.Loc["editor.qr.shapes"], shapes);
+        _create.Children.Add(_shapesGroup);
 
         // ---- create: colours
         var colours = new StackPanel();
@@ -114,7 +136,8 @@ internal sealed class QrWindow : VisualEditorWindow
         _color2Panel.Children.Add(EditorControls.SliderRow(ui, ui.Loc["editor.background.angle"], 0, 360, _angle, 45, v => { _angle = Math.Round(v); Render(); }).Row);
         _color2Panel.Visibility = Visibility.Collapsed;
         colours.Children.Add(_color2Panel);
-        colours.Children.Add(EditorControls.Check(ui, ui.Loc["editor.qr.eyeColor"], false, v => { _eyeColor = v ? _eyeColorValue : null; _eyePanel.Visibility = v ? Visibility.Visible : Visibility.Collapsed; Render(); }));
+        _eyeCheck = EditorControls.Check(ui, ui.Loc["editor.qr.eyeColor"], false, v => { _eyeColor = v ? _eyeColorValue : null; _eyePanel.Visibility = v ? Visibility.Visible : Visibility.Collapsed; Render(); });
+        colours.Children.Add(_eyeCheck);
         _eyePanel.Children.Add(EditorControls.ColorPicker(ui, _eyeColorValue, c => { _eyeColorValue = c; _eyeColor = c; Render(); }).Panel);
         _eyePanel.Visibility = Visibility.Collapsed;
         colours.Children.Add(_eyePanel);
@@ -143,12 +166,15 @@ internal sealed class QrWindow : VisualEditorWindow
         foreach (Button b in logoButtons.Children) { b.MinWidth = 0; b.Margin = new Thickness(0, 4, 6, 4); }
         logo.Children.Add(logoButtons);
         logo.Children.Add(EditorControls.Check(ui, ui.Loc["opt.img.qr.plate"], _plate, v => { _plate = v; Render(); }));
-        _create.Children.Add(EditorControls.Group(ui, ui.Loc["opt.img.qr.logo"], logo, expanded: false));
+        _logoGroup = EditorControls.Group(ui, ui.Loc["opt.img.qr.logo"], logo, expanded: false);
+        _create.Children.Add(_logoGroup);
 
         // ---- create: output
         var output = new StackPanel();
-        output.Children.Add(EditorControls.Label(ui, ui.Loc["opt.img.qr.errorCorrection"]));
-        output.Children.Add(EditorControls.Segmented(ui, new[] { "auto", "L", "M", "Q", "H" }.Select(l => (ui.Loc["opt.img.qr.errorCorrection." + l], l)), _level, l => { _level = l; Render(); }).Panel);
+        _levelLabel = EditorControls.Label(ui, ui.Loc["opt.img.qr.errorCorrection"]);
+        output.Children.Add(_levelLabel);
+        _levelPicker = EditorControls.Segmented(ui, new[] { "auto", "L", "M", "Q", "H" }.Select(l => (ui.Loc["opt.img.qr.errorCorrection." + l], l)), _level, l => { _level = l; Render(); }).Panel;
+        output.Children.Add(_levelPicker);
         output.Children.Add(EditorControls.Label(ui, ui.Loc["opt.img.qr.size"]));
         output.Children.Add(EditorControls.Segmented(ui, new[] { 512, 1024, 2048 }.Select(s => ($"{s} px", s)), _size, s => _size = s).Panel);
         output.Children.Add(EditorControls.Label(ui, ui.Loc["opt.img.qr.format"]));
@@ -171,6 +197,7 @@ internal sealed class QrWindow : VisualEditorWindow
 
         ShowMode();
         ShowContent();
+        ShowSymbology();
         _renders.BusyChanged += () => Preview.ShowBusy(_renders.IsBusy);
         Loaded += async (_, _) => { if (_inputIsImage) await ReadInputAsync(); Render(); };
     }
@@ -185,6 +212,22 @@ internal sealed class QrWindow : VisualEditorWindow
     internal void SetText(string text) { _content = "text"; ShowContent(); _text.Text = text; }
     internal void SetWifi(string ssid, string password) { _content = "wifi"; ShowContent(); _ssid.Text = ssid; _password.Text = password; }
     internal void SetGradient(string? to) { _color2 = to; Render(); }
+    internal void SetBarcode(string symbology, string text) { _symbology = symbology; _selectSymbology?.Invoke(symbology); ShowSymbology(); _text.Text = text; Render(); }
+
+    private bool IsBarcode => _symbology != "qr";
+
+    /// <summary>A linear barcode holds plain text only: no link/Wi-Fi kinds, shapes, logo or error correction.</summary>
+    private void ShowSymbology()
+    {
+        var barcode = IsBarcode;
+        if (barcode) { _content = "text"; ShowContent(); }
+        _text.FlowDirection = barcode ? FlowDirection.LeftToRight : Ui.Loc.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        _barcodeOnly.Visibility = barcode ? Visibility.Visible : Visibility.Collapsed;
+        if (_barcodeOnly.Children[0] is TextBlock hint) hint.Text = barcode ? Ui.Loc["editor.barcode.hint." + _symbology] : "";
+        foreach (var e in new[] { _contentKinds, _shapesGroup, _logoGroup, _levelLabel, _levelPicker, _eyeCheck, _eyePanel })
+            if (e is not null) e.Visibility = barcode ? Visibility.Collapsed : Visibility.Visible;
+        if (!barcode) _eyePanel.Visibility = _eyeColor is null ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     private static string ReadText(string path)
     {
@@ -277,6 +320,26 @@ internal sealed class QrWindow : VisualEditorWindow
             _status.Foreground = Ui.Theme.TextMuted;
             return;
         }
+        if (IsBarcode)
+        {
+            var (symbology, color, background, showText) = (_symbology, _color, _background, _showText);
+            _ = _renders.RequestAsync(ct =>
+            {
+                try
+                {
+                    var expected = Barcodes.Normalize(symbology, text);
+                    var png = Barcodes.RenderPng(symbology, text, color, background, 900, showText);
+                    ct.ThrowIfCancellationRequested();
+                    var scans = QrCodeService.Read(png).Any(r => r.Text == expected);
+                    return new Rendered(PreviewImage.FromPng(png), scans, null);
+                }
+                catch (ArgumentException)
+                {
+                    return new Rendered(null, false, "editor.barcode.hint." + symbology);
+                }
+            }, ShowRendered, ex => FileLog.Error("barcode preview", ex));
+            return;
+        }
         var design = new QrDesign(text, DesignStyle, Level, 640, 4);
         _ = _renders.RequestAsync(ct =>
         {
@@ -355,6 +418,8 @@ internal sealed class QrWindow : VisualEditorWindow
             ["logo"] = _logo ?? "",
             ["plate"] = _plate,
             ["format"] = _format,
+            ["symbology"] = _symbology,
+            ["showText"] = _showText,
         };
     }
 

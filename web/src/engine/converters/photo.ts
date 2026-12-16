@@ -45,7 +45,14 @@ const OPTIONS: Record<string, readonly ToolOption[]> = {
     { key: "format", kind: "choice", default: "jpg", choices: ["jpg", "png"] },
   ],
   "img.icons": [{ key: "fit", kind: "choice", default: "contain", choices: ["contain", "cover"] }],
-  "img.qr": [],
+  // read the code in the picture, or make a barcode (Code 128 / EAN-13) from typed text
+  "img.qr": [
+    { key: "mode", kind: "choice", default: "read", choices: ["read", "barcode"] },
+    { key: "symbology", kind: "choice", default: "code128", choices: ["code128", "ean13"] },
+    { key: "text", kind: "text", default: "", placeholder: "5901234123457" },
+    { key: "format", kind: "choice", default: "png", choices: ["png", "svg"] },
+    { key: "showText", kind: "bool", default: true },
+  ],
 };
 
 const SUFFIX: Record<string, string> = {

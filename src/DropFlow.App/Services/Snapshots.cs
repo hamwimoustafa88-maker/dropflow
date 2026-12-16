@@ -127,7 +127,13 @@ internal static class Snapshots
             "edit" => "img.edit", "annotate" => "img.annotate", "crop" => "img.crop", "redact" => "img.redact",
             "background" => "img.background", "qr" => "img.qr", "metadata" => "img.metadata", _ => null,
         };
-        if (op is not null) return ImageEditors.Create(ui, op, files, new NoDetectors());
+        if (op is not null)
+        {
+            var editor = ImageEditors.Create(ui, op, files, new NoDetectors());
+            // --page 1 on the QR window shows the barcode designer (EAN-13)
+            if (editor is Views.Editors.QrWindow qr && page == 1) qr.SetBarcode("ean13", "590123412345");
+            return editor;
+        }
 
         switch (name)
         {

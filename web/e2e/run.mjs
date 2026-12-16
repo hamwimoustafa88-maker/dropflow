@@ -25,6 +25,7 @@ import { extras } from "./sections/extras.mjs";
 import { books } from "./sections/books.mjs";
 import { utilities } from "./sections/utilities.mjs";
 import { matrix } from "./sections/matrix.mjs";
+import { fileTools } from "./sections/filetools.mjs";
 
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3200").replace(/\/$/, "");
@@ -49,6 +50,7 @@ try {
   if (wants("extras")) await extras(ctx);
   if (wants("books")) await books(ctx);
   if (wants("utilities")) await utilities(ctx);
+  if (wants("filetools")) await fileTools(ctx);
   if (wants("offline")) await offline(ctx);
   if (wants("legal")) await legal(ctx);
   if (wants("seo")) await seo(ctx);

@@ -97,6 +97,7 @@ describe("no code path uploads user data", () => {
       "src/engine/lib/fb2.ts: http://www.w3.org/1999/xlink",
       "src/engine/lib/zipped-books.ts: http://www.idpf.org/2007/opf",
       "src/engine/lib/zipped-books.ts: http://purl.org/dc/elements/1.1/",
+      "src/engine/lib/barcode.ts: http://www.w3.org/2000/svg",
     ];
     expect([...urls].filter((u) => !allowed.includes(u))).toEqual([]);
   });

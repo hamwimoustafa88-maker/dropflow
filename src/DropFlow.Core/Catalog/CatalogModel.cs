@@ -27,7 +27,8 @@ public sealed record CatalogTool(
     string? Tg = null,
     int? MinFiles = null,
     int? MaxFiles = null,
-    IReadOnlyList<string>? AlsoIn = null)
+    IReadOnlyList<string>? AlsoIn = null,
+    bool Folder = false)
 {
     public string Name(string language) => language == "ar" ? Ar : En;
 
@@ -46,6 +47,13 @@ public sealed record CatalogTool(
 
     /// <summary>The most files the tool accepts, or null for no limit ("Compare PDFs" takes exactly two).</summary>
     public bool Accepts(int fileCount) => fileCount >= MinimumFiles && (MaxFiles is not { } max || fileCount <= max);
+
+    /// <summary>
+    /// Like <see cref="Accepts(int)"/>, but a tool marked <c>"folder": true</c> in the catalog ("Find duplicate files") also takes a single
+    /// folder: one folder holds many files.
+    /// </summary>
+    public bool Accepts(int fileCount, bool hasFolder) =>
+        Accepts(fileCount) || (Folder && hasFolder && fileCount >= 1 && (MaxFiles is not { } max || fileCount <= max));
 }
 
 /// <summary>The parsed catalog/tools.json. Immutable after load.</summary>

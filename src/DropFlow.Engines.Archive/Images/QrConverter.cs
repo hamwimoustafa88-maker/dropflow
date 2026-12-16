@@ -17,6 +17,8 @@ namespace DropFlow.Engines.Archive.Images;
 /// <c>eyeColor</c>, <c>background</c> ("transparent" allowed), <c>logo</c> (picture path) and <c>format</c> (png, svg, both).
 /// A plain PNG is drawn by <see cref="QrCodeService"/> exactly as before; anything styled (and every SVG) by <see cref="QrDesigner"/>.</item>
 /// </list>
+/// Option <c>symbology</c> (create only): <c>qr</c> (default) or a linear barcode — <c>code128</c>, <c>ean13</c>, <c>upca</c>, <c>code39</c>,
+/// <c>itf</c> (<see cref="Barcodes"/>); <c>size</c> is then the width, <c>showText</c> prints the digits under the bars.
 /// When <c>mode</c> is missing it is inferred: a .txt input creates, an image reads.
 /// </summary>
 public sealed class QrConverter : IConverter
@@ -46,7 +48,12 @@ public sealed class QrConverter : IConverter
         new("logo", ToolOptionKind.Text, ""),
         new("plate", ToolOptionKind.Bool, true),
         new("format", ToolOptionKind.Choice, "png", FormatChoices),
+        new("symbology", ToolOptionKind.Choice, "qr", SymbologyChoices),
+        new("showText", ToolOptionKind.Bool, true),
     ];
+
+    /// <summary>"qr" or one of the linear <see cref="Barcodes.Symbologies"/>.</summary>
+    public static readonly string[] SymbologyChoices = ["qr", .. Barcodes.Symbologies];
 
     public IReadOnlyCollection<string> Operations { get; } = [OperationId];
 
@@ -125,6 +132,11 @@ public sealed class QrConverter : IConverter
 
         if (string.IsNullOrEmpty(text)) return ConversionResult.Fail("Enter the text or URL to turn into a QR code.");
 
+        var symbology = (job.GetString("symbology") ?? "qr").Trim().ToLowerInvariant();
+        if (symbology.Length == 0) symbology = "qr";
+        if (!SymbologyChoices.Contains(symbology)) return ConversionResult.Fail($"Unknown barcode type '{symbology}'. Use {string.Join(", ", SymbologyChoices)}.");
+        if (symbology != "qr") return CreateBarcode(job, input, text, symbology);
+
         var levelText = (job.GetString("errorCorrection") ?? "M").Trim();
         QrErrorCorrection? level = null;
         if (!levelText.Equals("auto", StringComparison.OrdinalIgnoreCase))
@@ -198,6 +210,40 @@ public sealed class QrConverter : IConverter
             throw;
         }
         return ConversionResult.Ok(outputs, default, note);
+    }
+
+    /// <summary>A linear barcode (Code 128, EAN-13, UPC-A, Code 39, ITF) as PNG and/or SVG, in the chosen colours.</summary>
+    private static ConversionResult CreateBarcode(ConversionJob job, string input, string text, string symbology)
+    {
+        if (!TryChoice(job, "format", FormatChoices, out var format, out var error)) return ConversionResult.Fail(error);
+        var color = (job.GetString("color") ?? "").Trim() is { Length: > 0 } c ? c : "#000000";
+        var background = (job.GetString("background") ?? "").Trim() is { Length: > 0 } b ? b : "#ffffff";
+        int width;
+        try { width = Math.Clamp(job.GetInt("size", 512), QrCodeService.MinSize, QrCodeService.MaxSize); }
+        catch (Exception ex) when (ex is FormatException or OverflowException or InvalidCastException) { return ConversionResult.Fail("size must be a number."); }
+        var showText = job.GetBool("showText", true);
+
+        var files = new List<(string Extension, byte[] Content)>();
+        try
+        {
+            if (format is "png" or "both") files.Add(("png", Barcodes.RenderPng(symbology, text, color, background, width, showText)));
+            if (format is "svg" or "both") files.Add(("svg", new UTF8Encoding(false).GetBytes(Barcodes.RenderSvg(symbology, text, color, background, width, showText))));
+        }
+        catch (ArgumentException ex)
+        {
+            return ConversionResult.Fail(ex.Message);
+        }
+        var outputs = new List<string>();
+        try
+        {
+            foreach (var (extension, content) in files) outputs.Add(WriteNew(job, input, extension, content));
+        }
+        catch
+        {
+            foreach (var written in outputs) TryDelete(written);
+            throw;
+        }
+        return ConversionResult.Ok(outputs);
     }
 
     private static bool TryChoice(ConversionJob job, string key, string[] choices, out string value, out string error)

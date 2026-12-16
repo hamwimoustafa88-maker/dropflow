@@ -56,6 +56,8 @@ export interface SubmitInput {
   options: OptionValues;
   /** Catalog `multi`: one job with all files instead of one job per file. */
   multi: boolean;
+  /** UI language, passed to the job for reports written into files. */
+  locale?: string;
 }
 
 export interface SessionDeps {
@@ -126,7 +128,7 @@ export class Session {
         continue;
       }
       this.meta.set(id, { converter, operation: input.operation, inputs: files });
-      const job: Job = { id, operation: input.operation, files: [...files], options: input.options };
+      const job: Job = { id, operation: input.operation, files: [...files], options: input.options, locale: input.locale };
       this.queue.add({
         id,
         run: async (report, signal) => {

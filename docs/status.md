@@ -5,6 +5,8 @@ Updated by hand whenever a milestone lands. **Verified** means an automated test
 
 Last updated: 2026-11-18 (feature round, see the first section; before that 2026-10-23: English/Arabic translation: text, Markdown, HTML, subtitles, PDF text and pictures; earlier on 2026-10-22: lossless rotation, trim silence, multi-box redaction, strict target size, drag robustness, `dropflow doctor`; bundled engines, PDF/A, link import, release prep). Everything postponed on purpose, with the reason and how to resume, is in [deferred.md](deferred.md).
 
+**v0.4.0 (2026-12-17):** the 95 utilities also run offline in the Windows app (Tools window; WebView2 test proves 0 connections from a hostile page; real clicks, real downloads and device recording NOT verified). 7-Zip ships inside.
+
 **Browser-tools round 2026-12-16 (ideas from a local browser-tools site; own code, no new package, no competitor named):**
 - **Verified by tests on this PC:** .NET 4,611 passed (4 skipped); web 1,380 Vitest + lint + tsc; build verifies CSP hashes on 260/260 pages; full e2e
   (see the history entry for the count). 95 utilities at `/tools/<slug>` (dev group 46: JSON/XML/SQL/CSS, regex in a Web Worker with a 2 s limit, diff, JWT,

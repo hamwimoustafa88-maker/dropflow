@@ -1017,29 +1017,29 @@
   },
   "news": {
     "title": "New in",
-    "flip": {
-      "title": "Two-sided wheel",
-      "text": "Press Tab for more."
+    "tools": {
+      "title": "95 free tools",
+      "text": "No file needed. Also in the Windows app."
     },
-    "routes": {
-      "title": "Multi-step routes",
-      "text": "CSV to PNG, in one drop."
+    "search": {
+      "title": "Ctrl+K",
+      "text": "Find any tool, in Arabic or English."
     },
-    "presets": {
-      "title": "Presets",
-      "text": "WhatsApp, Discord, e-mail. Or your own."
+    "encrypt": {
+      "title": "Encrypt files",
+      "text": "7z with AES-256, on Windows."
     },
-    "browser": {
-      "title": "From the browser",
-      "text": "Drag a picture or a link."
+    "inspect": {
+      "title": "File inspector",
+      "text": "The real type, behind any extension."
     },
-    "formats": {
-      "title": "New formats",
-      "text": "RAW, fonts, e-books, YAML."
+    "dxf": {
+      "title": "DXF drawings",
+      "text": "To SVG, PDF or PNG."
     },
-    "home": {
-      "title": "Home window",
-      "text": "Recent results. Retry, undo."
+    "settings": {
+      "title": "Your data, your call",
+      "text": "See and erase what this site keeps."
     }
   },
   "pairs": {

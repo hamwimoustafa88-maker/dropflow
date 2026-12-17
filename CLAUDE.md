@@ -9,7 +9,7 @@ The repository is public and open to contributors; the DropFlow name/logo are re
 (`docs/phase0-checklist.md`) was our own rule; the owner reports the drag test PASSED on their PC (2026-10-21, per-row results not recorded; Windows 11 and
 multi-monitor/DPI untested) — remaining input-capture risk is tracked in `docs/status.md`, which is the honest
 verified-vs-unverified ledger: read it before claiming anything works. Landing page (`web/`, ar/en, static, noindex) is done; CTAs
-are inert "Soon" badges until a release exists. GitHub: public repo `hamwimoustafa88-maker/dropflow` (remote `origin`, branch `main`); release v0.3.1 is live (2026-11-18; Windows x64 + ARM64, macOS, Linux, Android; unsigned except Android). Vercel: LIVE at https://dropflow.scouthub.dev (project `moustafa-hamwis-projects/dropflow`, checked from outside 2026-10-21); since 2026-11-11 the Vercel MCP connector reads deployments and build logs (team id `team_OrtB2bAfjUT4usaCRVFnerWJ`). No Vercel CLI login on this machine. External audit: Kashef (https://kashef.scouthub.dev, API key from the owner, never committed; scouthub.dev is verified there, so scans include active checks). .NET 10 SDK 10.0.402 is
+are inert "Soon" badges until a release exists. GitHub: public repo `hamwimoustafa88-maker/dropflow` (remote `origin`, branch `main`); release v0.4.0 (2026-12-17; Windows x64 + ARM64, macOS, Linux, Android; unsigned except Android). Vercel: LIVE at https://dropflow.scouthub.dev (project `moustafa-hamwis-projects/dropflow`, checked from outside 2026-10-21); since 2026-11-11 the Vercel MCP connector reads deployments and build logs (team id `team_OrtB2bAfjUT4usaCRVFnerWJ`). No Vercel CLI login on this machine. External audit: Kashef (https://kashef.scouthub.dev, API key from the owner, never committed; scouthub.dev is verified there, so scans include active checks). .NET 10 SDK 10.0.402 is
 installed (new terminals may need a restart to see it on PATH). The dev machine now has FFmpeg 9.0.2, qpdf 12.4.2, LibreOffice, Tesseract and
 four AI models, and the installer ships FFmpeg, qpdf, Tesseract (+ Arabic data) and 7-Zip `7za.exe` 26.06 inside (ADR-0012): users never download a program.
 `tools/fetch-engines.ps1 [-Arch arm64] [-Only SevenZip,…]` fetches them at build time (never commit binaries); engine-dependent tests skip visibly via `[EngineFact]` / `[ModelFact]`
@@ -41,7 +41,7 @@ when a program is missing.
 | src/DropFlow.Engines.{Images,Media,Pdf,Archive} | Converters per domain; each exposes `XModule.Create(IEngineProvider)` (split from the planned single Engines project for isolation). Images writes HEIC itself (`Heic/HeicEncoder` = FFmpeg libx265 + own `HeifContainer`; Magick.NET only reads HEIC). Media also has `MediaEncoder` + `EncoderPlanner`/presets for the Encoder window; Archive also has `PhoneShareServer`; Pdf pins PDFsharp to 6.2.4 (6.5+ is AGPL), has `SystemFontResolver` (PDFsharp fonts off Windows), `ChromiumHtmlPdfRenderer` (headless Chrome/Edge HTML→PDF off Windows) and the portable `HtmlToPdfConverter` |
 | src/DropFlow.Engines.Data | JSON/JSONL/XML/YAML/CSV/TSV/XLSX/HTML through one tree model, vCard/iCal ↔ CSV (YamlDotNet 18.1.0); `DataModule.Create`; mapping rules in docs/data-formats.md |
 | src/DropFlow.Engines.Fonts | TTF/OTF ↔ WOFF/WOFF2/EOT (own sfnt code, Brotli/zlib from .NET); `FontsModule.Create` |
-| src/DropFlow.Engines.Web | `HtmlToPdfTool`: HTML → PDF in one reused hidden WebView2 window (network blocked unless the job allows it); needs the UI dispatcher |
+| src/DropFlow.Engines.Web | `Tools/` (offline host of the utilities bundle: virtual host, request filter, device/download policy) and `HtmlToPdfTool`: HTML → PDF in one reused hidden WebView2 window (network blocked unless the job allows it); needs the UI dispatcher |
 | src/DropFlow.AI | Whisper speech to text, OCR, background removal, auto-redaction, English/Arabic translation (`Translation/`: `MarianModel` beam search, `MarianTokenizer`, `TextSegmenter`, format parsers for SRT/VTT/Markdown/HTML/text, `TextOverlayRenderer`; converters `txt.translate`, `img.translate`, `pdf.translate`), `ModelManager` (resumable, SHA-256 verified, single files or multi-file packs; downloads only after the app asks the user). Multi-targets `net10.0-windows10.0.19041.0` (`Platform/Windows`: Windows OCR, Windows.Data.Pdf, Windows face detection) and `net10.0` (`Platform/Unix`: Tesseract, PDFium pages, UltraFace) |
 | src/DropFlow.Hooks | `DragDetector` (pure drag + modifier-tap state machine), `LowLevelInputHook` (WH_MOUSE_LL/WH_KEYBOARD_LL on a dedicated thread, polls button + cursor while the button is down) and `ShellDragProbe` (is a real file drag in progress?) |
 | src/DropFlow.Overlay | `WheelWindow` (non-activating topmost OLE drop target), `WheelControl`/`WheelGeometry`, option form, floating shelf |
@@ -67,6 +67,7 @@ when a program is missing.
 - Conversion matrix (20-60 min, real engines): `DROPFLOW_MATRIX=1 dotnet test tests/DropFlow.App.Tests --filter "FullyQualifiedName~ConversionMatrix"` (report in `%TEMP%\dropflow-matrix`); web: `node e2e/run.mjs <url> --only=matrix --out=<dir>` (see docs/conversion-matrix.md)
 - Look at a window without clicking: `DropFlow.exe --snapshot-window <edit|annotate|crop|redact|background|qr|metadata|welcome|settings|encoder|history> out.png [--lang ar|en] [--dark] [--page N] [files…]` or `--snapshot-wheel <convert|tools|actions> out.png <files…>` (2x PNG, exits)
 - macOS/Linux app: `dotnet test tests/DropFlow.Desktop.Tests` · `dotnet run --project src/DropFlow.Desktop -- --snapshot out --lang ar` (renders the windows to PNG) · packages: `installer/linux/build-linux.sh VERSION`, `installer/macos/build-macos.sh VERSION` (set `AVALONIA_TELEMETRY_OPTOUT=1`)
+- Desktop tools bundle (the 95 utilities offline in the Windows app): `cd web && npm run desktop-tools` (static export to `web/.desktop-tools`; installer/build.ps1 runs it)
 - Web: `cd web && npm install && npm run dev` · `npm run lint` · `npm run build` (Next 16 differs from older versions: read `web/node_modules/next/dist/docs/` first)
 - security.txt: `cd web && node scripts/sign-security-txt.mjs --renew` once a year (tests fail 30 days before Expires; needs the key in `%USERPROFILE%\.dropflow\gnupg`, web/README.md)
 - Android: `cd android && ./gradlew testDebugUnitTest assembleDebug assembleRelease` (`gradlew.bat` on Windows; release signing from
@@ -116,6 +117,12 @@ After every change to the project (code, docs, decisions, dependencies), before 
 3. Keep at most 30 entries here; move older ones to `docs/history.md`.
 
 ## Project History
+- 2026-12-17 — v0.4.0 (owner: "bundle 7-Zip and release 0.4.0; the 95 tools must be in the Windows app too"): installer ships 7-Zip Extra `7za.exe` 26.06
+  (`engines\SevenZip`, x64 + ARM64, pinned SHA-256, no unRAR code; `fetch-engines.ps1 -Only`); Tools window in the Windows app hosts an offline static export
+  of the 95 utilities (`cd web && npm run desktop-tools` -> `web/.desktop-tools`, shipped as `tools-web\`; WebView2 on a virtual host, every other request
+  refused, network pointed at a closed port, links out only via an "Open in browser" button, downloads to Downloads without overwriting, devices only for
+  the 3 recorder tools after a click, location never) from Home, the tray and Home Ctrl+K (`Core/Search` now finds utilities). What's new slides and web
+  "New in 0.4.0" cards rewritten. — src/DropFlow.Engines.Web/Tools, src/DropFlow.App/Views/ToolsWindow.cs, web/scripts/desktop-tools.mjs, tools/fetch-engines.ps1, installer/build.ps1, .github/workflows/*
 - 2026-12-16 — Browser-tools round (owner: study jellykit.dev, "develop as much as possible"; chose everything possible, no competitor names, 7z AES-256):
   `/tools` hub + 95 utilities (dev 46, studio 49; data `web/src/data/utilities/*.json`, lazy components `web/src/utilities/<group>`, strings
   `web/messages/groups/*`, merged at load by `src/i18n/merge.ts`), Ctrl+K palette, favourites/recent, `/settings`, "0 bytes sent" badge, guides,
@@ -355,10 +362,3 @@ After every change to the project (code, docs, decisions, dependencies), before 
   Word, spreadsheets, CSV/JSON and EPUB → PDF/PNG/JPG now use the built-in WebView2 browser (`IHtmlPdfRenderer`, `DocumentHtml`,
   `BrowserDocumentTools`, `WebPageRenderer`; ADR-0011) with no LibreOffice; tested for real with no engine installed.
   — LICENSE, docs/adr/0010-0011, src/DropFlow.Engines.{Pdf,Web}, src/DropFlow.App, web/messages, tests
-- 2026-10-21 — Closing round (owner: "complete everything remaining and defer what cannot be done now"): engine requirement can depend
-  on the chosen option (`IConverter.EngineFor(op, options)`; runner asks options first; PDF "extreme" compression no longer demands qpdf);
-  catalog `maxFiles` (Compare PDFs = exactly two); real-CLI acceptance run on real files (25/26, the failure is the fix above; redaction
-  checked visually and byte by byte); ADRs 0006-0009 (model consent, Kestrel phone share, WebView2 HTML→PDF, web privacy enforcement);
-  `docs/deferred.md` lists everything postponed on purpose (owner decisions/consent, hardware, accounts, engines without a trustworthy
-  path) with how to resume. The Phase 0 drag test is still open: this shell cannot inject input and the owner said "later".
-  — src/DropFlow.Core/{Operations,Runner,Cli,Catalog,Wheel}, src/DropFlow.Engines.Pdf, catalog/tools.json, docs/*

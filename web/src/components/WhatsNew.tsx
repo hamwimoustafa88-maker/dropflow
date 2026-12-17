@@ -2,15 +2,15 @@ import { useTranslations } from "next-intl";
 import { LATEST_VERSION } from "@/lib/downloads";
 
 // "What's new" in the released version: a few cards, one short line each. The list must only name what LATEST_VERSION ships.
-export const NEWS = ["flip", "routes", "presets", "browser", "formats", "home"] as const;
+export const NEWS = ["tools", "search", "encrypt", "inspect", "dxf", "settings"] as const;
 
 const ICONS: Record<(typeof NEWS)[number], string> = {
-  flip: "M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4",
-  routes: "M5 6a2 2 0 1 0 0-.01M19 18a2 2 0 1 0 0-.01M12 12a2 2 0 1 0 0-.01M6.5 7.5l4 3M13.5 13.5l4 3",
-  presets: "M5 4h14v16l-7-4-7 4V4Z",
-  browser: "M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6ZM3 9h18M12 12v6M9 15l3 3 3-3",
-  formats: "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 13h6M10 17h6",
-  home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9Z",
+  tools: "M4 4h7v7H4V4ZM13 4h7v7h-7V4ZM4 13h7v7H4v-7ZM13 13h7v7h-7v-7Z",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-4-4",
+  encrypt: "M6 11h12v9H6v-9ZM8 11V8a4 4 0 0 1 8 0v3",
+  inspect: "M7 3h7l5 5v13H7V3ZM14 3v5h5M10 14h6M10 17h4",
+  dxf: "M4 20 20 4M4 4h6M4 4v6M20 20h-6M20 20v-6",
+  settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2",
 };
 
 export function WhatsNew() {

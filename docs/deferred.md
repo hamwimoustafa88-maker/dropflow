@@ -100,7 +100,7 @@ Repository: https://github.com/hamwimoustafa88-maker/dropflow · this file: http
 - **F1 Bundle 7-Zip:** done 2026-12-17 (`engines\SevenZip\7za.exe` 26.06). The CLI zip still has no engines folder.
 - **F2 Web encryption** (7z/AES in the browser needs LZMA + AES written by hand) and a JS minifier (needs a full parser).
 - **F3 DXF:** linetypes (dashes), hatch patterns as lines, MTEXT word-wrap; real CAD-exported files to test. DWG stays out (owner declined ACadSharp).
-- **F4 Utilities on Windows/macOS/Linux/Android** (website only for now); ratl unit left out (no single honest value).
+- **F4 Utilities on macOS/Linux/Android** (Windows done in 0.4.0); ratl unit left out (no single honest value).
 
 ## D. Known limits worth remembering
 - Redaction by words uses the text layer only (scans need regions); rasterized pages lose selectable text, links and form fields.

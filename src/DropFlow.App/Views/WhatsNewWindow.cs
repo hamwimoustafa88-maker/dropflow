@@ -88,12 +88,12 @@ internal static class WhatsNew
     /// <summary>Keys of this version's slides in the strings files (whatsnew.{key}.title / .text).</summary>
     private static readonly (string Glyph, string Key)[] Current =
     [
-        ("⟳", "flip"),
-        ("◔", "ring"),
-        ("⇢", "routes"),
-        ("★", "presets"),
-        ("⌂", "home"),
-        ("🌐", "browser"),
+        ("▦", "tools"),
+        ("⌕", "search"),
+        ("🔒", "encrypt"),
+        ("◇", "inspect"),
+        ("⇄", "compare"),
+        ("📐", "dxf"),
     ];
 
     public static IReadOnlyList<Slide> Slides(Core.Localization.ILocalizer loc) =>

@@ -48,9 +48,12 @@ About half were Preview deployments of Dependabot branches, most of which (NuGet
   `[ "$VERCEL_GIT_COMMIT_REF" != "main" ] && exit 0; git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ../catalog`.
   Only `main` builds, and only when `web/` or `catalog/` changed since the last successful deployment (a missing SHA in the
   shallow clone makes git fail, so the build runs: the safe side). Dependabot web bumps get no preview; CI still tests them.
-- **Owner, in the dashboard:** Settings → Security → Deployment Retention Policy: Preview / Canceled / Errored = 1 week,
-  Production = 1 month (the current production deployment is never deleted). This removes the old deployments already stored.
-- Not done: moving `/vendor` off Vercel (see below) would cut each deployment to ~20 MB but adds a second origin.
+  Verified: the docs-only push 5a405c6 was skipped (state CANCELED, no build).
+- **Done (dashboard, 2026-12-17, owner's permission):** Settings → Build and Deployment → Deployment Retention Policy:
+  Canceled / Errored / Pre-Production = 1 week, Production = 30 days (was 30 days for all; 30 days is the Hobby maximum).
+  The current production deployment is never deleted; deleted ones stay restorable for a while under Settings → Security.
+- Not wanted for now (owner, 2026-12-17): moving `/vendor` off Vercel (see below) would cut each deployment to ~20 MB but
+  adds a second origin.
 
 ## If traffic grows
 

@@ -119,7 +119,7 @@ After every change to the project (code, docs, decisions, dependencies), before 
 ## Project History
 - 2026-12-17 — Vercel deployment storage 3.61 GB (owner: "check it and reduce it"): 39 kept deployments × ~90 MB (72 MB is `public/vendor`),
   half of them Dependabot previews. Ignored Build Step set on the project via the Vercel MCP (only `main`, only when `web/` or `catalog/`
-  changed); retention policy left to the owner in the dashboard. — docs/vercel-costs.md
+  changed; verified: a docs-only push is skipped); retention policy set in the dashboard (1 week for previews/canceled/errored, 30 days production); /vendor stays on Vercel (owner). — docs/vercel-costs.md
 - 2026-12-17 — Tools window wording (owner: "say 'runs on your computer' inside the app"): the desktop export rewrites the utilities' "in your browser"
   wording (`src/i18n/desktop-wording.ts`, applied in `request.ts` only when DROPFLOW_DESKTOP_EXPORT=1; user-agent parser and a CSS note keep theirs; test
   `desktop-wording.test.ts`), the "0 bytes" badge has no devtools note in the app (`NetBadge plain`); website text unchanged. — web/src/i18n, web/src/components/NetBadge.tsx

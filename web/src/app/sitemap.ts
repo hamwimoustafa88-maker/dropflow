@@ -3,6 +3,9 @@ import { routing } from "@/i18n/routing";
 import { languages, PAGES } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
+// Static either way; said explicitly because the desktop static export (DROPFLOW_DESKTOP_EXPORT) requires it.
+export const dynamic = "force-static";
+
 // Every page in every locale, each with its hreflang alternates (ar, en, x-default -> Arabic).
 export default function sitemap(): MetadataRoute.Sitemap {
   return PAGES.flatMap((path) =>

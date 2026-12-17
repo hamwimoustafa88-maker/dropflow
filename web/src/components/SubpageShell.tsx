@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { DESKTOP_EXPORT } from "@/lib/desktop";
 import { PAIRS, formatName } from "@/lib/pairs";
 import { GitHubLink } from "./GitHubLink";
 import { HeaderTools, ToolsLink } from "./HeaderExtras";
@@ -13,6 +14,8 @@ export function SubpageShell({ locale, children }: { locale: string; children: R
   const t = useTranslations("legal");
   const tp = useTranslations("pairs");
   const tn = useTranslations("palette.pages");
+  // The Windows app's Tools window has its own frame: no site header or footer there.
+  if (DESKTOP_EXPORT) return <main className="relative overflow-x-clip">{children}</main>;
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/70 backdrop-blur-xl">

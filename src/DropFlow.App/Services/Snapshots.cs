@@ -24,11 +24,12 @@ namespace DropFlow.App.Services;
 /// DropFlow.exe --snapshot-window &lt;name&gt; &lt;out.png&gt; [--lang ar|en] [--dark] [--page N] [files…]
 /// DropFlow.exe --snapshot-wheel &lt;convert|tools|actions&gt; &lt;out.png&gt; [--lang ar|en] [--dark] [--face back] &lt;files…&gt;
 /// </code>
-/// Window names: edit, annotate, crop, redact, background, qr, metadata, welcome, settings, encoder, history.
+/// Window names: edit, annotate, crop, redact, background, qr, metadata, welcome, settings, encoder, history, arrange, home, whatsnew, tools
+/// ("tools [--tool &lt;slug&gt;]": the offline browser tools; WPF cannot draw a WebView2, so the page is captured by the browser itself).
 /// </summary>
 internal static class Snapshots
 {
-    public static readonly string[] WindowNames = ["edit", "annotate", "crop", "redact", "background", "qr", "metadata", "welcome", "settings", "encoder", "history", "arrange", "home", "whatsnew"];
+    public static readonly string[] WindowNames = ["edit", "annotate", "crop", "redact", "background", "qr", "metadata", "welcome", "settings", "encoder", "history", "arrange", "home", "whatsnew", "tools"];
 
     public static bool IsSnapshot(string[] args) =>
         args.Length > 0 && args[0] is "--snapshot-window" or "--snapshot-wheel";
@@ -47,6 +48,7 @@ internal static class Snapshots
         var page = 0;
         var back = false;
         var files = new List<string>();
+        string? tool = null;
         for (var i = 3; i < args.Length; i++)
         {
             switch (args[i])
@@ -55,6 +57,7 @@ internal static class Snapshots
                 case "--dark": dark = true; break;
                 case "--page" when i + 1 < args.Length: int.TryParse(args[++i], out page); break;
                 case "--face" when i + 1 < args.Length: back = args[++i] == "back"; break;
+                case "--tool" when i + 1 < args.Length: tool = args[++i]; break;
                 default: files.Add(Path.GetFullPath(args[i])); break;
             }
         }
@@ -70,6 +73,7 @@ internal static class Snapshots
         try
         {
             if (args[0] == "--snapshot-wheel") return Wheel(ui, loc, name, output, files, work, back ? WheelFace.Back : WheelFace.Front);
+            if (name == "tools") return Tools(ui, output, tool, work);
             if (files.Count == 0) files.Add(name == "metadata" ? SampleJpeg(work) : PracticePhoto.Ensure(work));
             var window = Create(ui, name, files, page, work);
             if (window is null)
@@ -164,11 +168,15 @@ internal static class Snapshots
                 var catalog = ToolCatalog.LoadEmbedded();
                 var engines = new EngineLocator(AppPaths.DefaultDir);
                 var registry = new ToolRegistry().Register(Modules.Create(engines, Dispatcher.CurrentDispatcher, Path.Combine(work, "webview"), _ => Task.CompletedTask, new ModelManager(Path.Combine(work, "models"))));
+                var utilities = Core.Search.UtilityIndex.Load(Engines.Web.Tools.ToolsBundle.Locate(AppContext.BaseDirectory));
                 var home = new HomeWindow(ui, new HomeContext(store, new RecycleBinDisposer(), _ => { }, _ => { }, op => op,
-                    Core.Search.ToolSearch.Items(catalog, registry.Supports), (_, _) => { }));
-                // --page 1: a format search, --page 2: an Arabic word typed with other alef/hamza spellings and no tashkeel
+                    [.. Core.Search.ToolSearch.Items(catalog, registry.Supports), .. Core.Search.ToolSearch.Utilities(utilities)], (_, _) => { },
+                    _ => { }, utilities.Tools.Count));
+                // --page 1: a format search, --page 2: an Arabic word typed with other alef/hamza spellings and no tashkeel,
+                // --page 3: a browser tool (no file) found by name
                 if (page == 1) home.Search("dxf");
                 else if (page == 2) home.Search(ui.Loc.Language == "ar" ? "ضغط الصور" : "compress");
+                else if (page == 3) home.Search(ui.Loc.Language == "ar" ? "كلمه المرور" : "password");
                 return home;
             }
             case "whatsnew":
@@ -192,6 +200,51 @@ internal static class Snapshots
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// The Tools window on its hub or one tool. With the bundle, the browser captures its own page (the PNG is the page at the window's
+    /// size, without the window frame); without it, the window's "not built" message is rendered like any other window.
+    /// </summary>
+    private static int Tools(UiKit ui, string output, string? slug, string work)
+    {
+        var window = new ToolsWindow(ui, new ToolsContext(Engines.Web.Tools.ToolsBundle.Locate(AppContext.BaseDirectory), Path.Combine(work, "webview-tools")));
+        if (window.Message is not null || Engines.Web.Tools.ToolsBundle.Locate(AppContext.BaseDirectory) is null)
+        {
+            RenderWindow(window, output);
+            Console.WriteLine(output);
+            return 0;
+        }
+        window.WindowStartupLocation = WindowStartupLocation.Manual;
+        window.Left = -32000;
+        window.Top = -32000;
+        window.ShowActivated = false;
+        window.ShowInTaskbar = false;
+        window.Show();
+        var opened = window.OpenAsync(slug);
+        WaitUntil(() => opened.IsCompleted, TimeSpan.FromSeconds(30));
+        if (!opened.IsCompleted || !opened.Result || window.Core is not { } core)
+        {
+            Console.Error.WriteLine(window.Message ?? "the tools browser did not start");
+            window.Close();
+            return 1;
+        }
+        // The navigation may finish before a handler could be added: ask the page instead.
+        Task<string>? state = null;
+        WaitUntil(() =>
+        {
+            if (state is { IsCompletedSuccessfully: true } && state.Result == "\"complete\"" && core.Source.StartsWith(Engines.Web.Tools.ToolsBundle.Origin, StringComparison.Ordinal)) return true;
+            if (state is null || state.IsCompleted) state = core.ExecuteScriptAsync("document.readyState");
+            return false;
+        }, TimeSpan.FromSeconds(30));
+        Pump(TimeSpan.FromSeconds(3));   // hydration, the tool's own code and the self-hosted fonts
+        Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+        var saved = window.CapturePngAsync(output);
+        WaitUntil(() => saved.IsCompleted, TimeSpan.FromSeconds(15));
+        window.Close();
+        if (!saved.IsCompletedSuccessfully || !saved.Result) return 1;
+        Console.WriteLine(output);
+        return 0;
     }
 
     /// <summary>Shows the window off-screen, waits until its preview is ready, sets a little demo state, and saves it at 2×.</summary>

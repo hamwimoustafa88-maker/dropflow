@@ -4,6 +4,10 @@ import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
 const isProd = process.env.NODE_ENV === "production";
+// DROPFLOW_DESKTOP_EXPORT=1 (scripts/desktop-tools.mjs): a static export of the pages for the Windows app's offline Tools window,
+// built into .next-desktop/ (never deployed). Export has no server, so no redirects, headers or proxy: the app serves the files
+// itself and blocks every other request (src/DropFlow.App/Tools). The normal build is untouched when the variable is not set.
+const desktopExport = process.env.DROPFLOW_DESKTOP_EXPORT === "1";
 
 // DropFlow Web must never send a file anywhere. Besides the code never doing so, the browser enforces it: on /app the
 // page, its Web Workers (module workers take their policy from their OWN script response, hence the headers on
@@ -113,6 +117,7 @@ const withHashes =(policy: string, hashes: string[] | undefined) =>
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  ...(desktopExport ? { output: "export" as const, distDir: ".next-desktop", trailingSlash: false, images: { unoptimized: true } } : {}),
   // A stable build id (the commit on Vercel) keeps the inline bootstrap scripts identical between the two build passes, so the
   // CSP hashes computed after the first pass match the HTML of the second (see scripts/csp-hashes.mjs).
   generateBuildId: async () => process.env.VERCEL_GIT_COMMIT_SHA || process.env.DROPFLOW_BUILD_ID || "dropflow-local",
@@ -124,46 +129,49 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Arabic first: "/" always opens the Arabic site (308), never guessed from Accept-Language; the switcher is visible.
-  async redirects() {
-    return [{ source: "/", destination: "/ar", permanent: true }];
-  },
-  async headers() {
-    const csp = { key: "Content-Security-Policy", value: APP_CSP };
-    // Later entries override earlier ones for the same header, so the strict /app policy below wins over the site policy.
-    return [
-      { source: "/:path*", headers: [...SECURITY_HEADERS, ...(isProd ? [{ key: "Content-Security-Policy", value: SITE_CSP }] : [])] },
-      ...Object.entries(DEVICE_PAGES).map(([slug, value]) => ({ source: `/:locale(ar|en)/tools/${slug}`, headers: [{ key: "Permissions-Policy", value }] })),
-      {
-        source: "/sw.js",
-        headers: [
-          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
-          { key: "Service-Worker-Allowed", value: "/" },
-        ],
-      },
-      ...(isProd
-        ? [
-            {
-              source: "/:locale(ar|en)/app",
-              headers: [csp, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "no-referrer" }],
-            },
-            { source: "/_next/static/:path*", headers: [csp] },
-            ...LOCALES.flatMap((locale) => [
-              ...HASHED_PAGES.map((page) => ({
-                source: `/${locale}${page}`,
-                headers: [{ key: "Content-Security-Policy", value: withHashes(page.startsWith("/tools/") ? TOOLS_CSP : SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
-              })),
-              {
-                source: `/${locale}/app`,
-                headers: [{ key: "Content-Security-Policy", value: withHashes(APP_CSP, CSP_HASHES[`/${locale}/app`]) }],
-              },
-            ]),
-            { source: "/vendor/:path*", headers: [csp] },
-          ]
-        : []),
-    ];
-  },
+  ...(desktopExport ? {} : { redirects, headers }),
 };
+
+// Arabic first: "/" always opens the Arabic site (308), never guessed from Accept-Language; the switcher is visible.
+async function redirects() {
+  return [{ source: "/", destination: "/ar", permanent: true }];
+}
+
+async function headers() {
+  const csp = { key: "Content-Security-Policy", value: APP_CSP };
+  // Later entries override earlier ones for the same header, so the strict /app policy below wins over the site policy.
+  return [
+    { source: "/:path*", headers: [...SECURITY_HEADERS, ...(isProd ? [{ key: "Content-Security-Policy", value: SITE_CSP }] : [])] },
+    ...Object.entries(DEVICE_PAGES).map(([slug, value]) => ({ source: `/:locale(ar|en)/tools/${slug}`, headers: [{ key: "Permissions-Policy", value }] })),
+    {
+      source: "/sw.js",
+      headers: [
+        { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        { key: "Service-Worker-Allowed", value: "/" },
+      ],
+    },
+    ...(isProd
+      ? [
+          {
+            source: "/:locale(ar|en)/app",
+            headers: [csp, { key: "X-Content-Type-Options", value: "nosniff" }, { key: "Referrer-Policy", value: "no-referrer" }],
+          },
+          { source: "/_next/static/:path*", headers: [csp] },
+          ...LOCALES.flatMap((locale) => [
+            ...HASHED_PAGES.map((page) => ({
+              source: `/${locale}${page}`,
+              headers: [{ key: "Content-Security-Policy", value: withHashes(page.startsWith("/tools/") ? TOOLS_CSP : SITE_CSP, CSP_HASHES[`/${locale}${page}`]) }],
+            })),
+            {
+              source: `/${locale}/app`,
+              headers: [{ key: "Content-Security-Policy", value: withHashes(APP_CSP, CSP_HASHES[`/${locale}/app`]) }],
+            },
+          ]),
+          { source: "/vendor/:path*", headers: [csp] },
+        ]
+      : []),
+  ];
+}
 
 const withNextIntl = createNextIntlPlugin();
 export default withNextIntl(nextConfig);

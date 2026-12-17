@@ -50,3 +50,6 @@ next-env.d.ts
 
 # written by scripts/csp-hashes.mjs between the two build passes
 /csp-hashes.json
+
+# offline Tools bundle for the Windows app (scripts/desktop-tools.mjs)
+/.desktop-tools

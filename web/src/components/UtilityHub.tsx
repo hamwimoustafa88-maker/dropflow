@@ -15,10 +15,13 @@ export function UtilityHub({
   items,
   categories,
   labels,
+  showFiles = true,
 }: {
   items: HubItem[];
   categories: { id: string; name: string }[];
   labels: { search: string; hint: string; none: string; files: string; localOnly: string };
+  /** The "convert files" button (to the web app). Off in the Windows app's Tools window, which converts files with its own wheel. */
+  showFiles?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const shown = useMemo(() => items.filter((i) => matches(i, query)), [items, query]);
@@ -53,9 +56,11 @@ export function UtilityHub({
             data-testid="utility-search"
           />
         </label>
-        <Link href="/app" className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 font-semibold">
-          {labels.files}
-        </Link>
+        {showFiles ? (
+          <Link href="/app" className="btn-primary inline-flex min-h-11 items-center rounded-full px-5 font-semibold">
+            {labels.files}
+          </Link>
+        ) : null}
       </div>
       <p className="mt-3 text-sm text-muted">{labels.localOnly}</p>
       {!query.trim()

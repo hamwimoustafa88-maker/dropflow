@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { SubpageShell } from "@/components/SubpageShell";
 import { UtilityHub, type HubItem } from "@/components/UtilityHub";
 import { routing } from "@/i18n/routing";
+import { DESKTOP_EXPORT } from "@/lib/desktop";
 import { pageMetadata } from "@/lib/seo";
 import { UTILITIES, UTILITY_CATEGORIES } from "@/lib/utilities";
 
@@ -43,6 +44,7 @@ export default async function Page({ params }: Props) {
         <UtilityHub
           items={items}
           categories={categories}
+          showFiles={!DESKTOP_EXPORT}
           labels={{ search: t("hub.search"), hint: t("hub.searchHint"), none: t("hub.none"), files: t("hub.files"), localOnly: t("common.localOnly") }}
         />
       </section>

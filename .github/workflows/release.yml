@@ -33,6 +33,16 @@ jobs:
       - name: Test
         run: dotnet test DropFlow.sln -c Release
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build the offline Tools bundle (the website's browser tools, for the Tools window)
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          node scripts/desktop-tools.mjs
+
       - name: Publish the app (self-contained)
         run: >
           dotnet publish src/DropFlow.App -c Release -r win-x64 --self-contained
@@ -46,6 +56,7 @@ jobs:
           if (-not (Test-Path publish/app/engines/SevenZip/7za.exe)) { throw "7-Zip (engines/SevenZip/7za.exe) is missing from the app folder." }
           & publish/app/engines/SevenZip/7za.exe i | Select-Object -First 3
           Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app
+          Copy-Item web/.desktop-tools publish/app/tools-web -Recurse
 
       - name: Publish the CLI
         run: >

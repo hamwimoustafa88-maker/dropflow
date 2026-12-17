@@ -25,6 +25,7 @@ using DropFlow.Core.Sources;
 using DropFlow.Core.Wheel;
 using DropFlow.Engines.Archive.Sharing;
 using DropFlow.Engines.Common;
+using DropFlow.Engines.Web.Tools;
 using DropFlow.Hooks;
 using DropFlow.Overlay;
 using H.NotifyIcon;
@@ -715,6 +716,33 @@ internal sealed class AppHost : IDisposable
     private HomeWindow? _homeWindow;
     private IReadOnlyList<SearchItem>? _searchItems;
 
+    private ToolsWindow? _toolsWindow;
+    private string? _toolsBundleFolder;
+    private bool _toolsBundleLooked;
+
+    /// <summary>The offline Tools bundle shipped with the app (or a developer build of it), null when this build has none.</summary>
+    private string? ToolsBundleFolder
+    {
+        get
+        {
+            if (!_toolsBundleLooked) { _toolsBundleFolder = ToolsBundle.Locate(AppContext.BaseDirectory); _toolsBundleLooked = true; }
+            return _toolsBundleFolder;
+        }
+    }
+
+    /// <summary>The browser tools (no file needed), offline: the hub, or one tool picked in the Home search.</summary>
+    private void ShowTools(string? slug)
+    {
+        if (_toolsWindow is not { IsLoaded: true })
+        {
+            _toolsWindow = new ToolsWindow(Kit, new ToolsContext(ToolsBundleFolder, Path.Combine(Paths.DataDir, "webview-tools")));
+            _toolsWindow.Closed += (_, _) => _toolsWindow = null;
+            _toolsWindow.Show();
+        }
+        BringToFront(_toolsWindow);
+        _ = _toolsWindow.OpenAsync(slug);
+    }
+
     /// <summary>A tool or conversion picked in the Home window's search, on the files chosen for it: runs like a wheel slice.</summary>
     private void RunFromSearch(SearchItem item, IReadOnlyList<string> files)
     {
@@ -736,7 +764,8 @@ internal sealed class AppHost : IDisposable
         _homeWindow = new HomeWindow(Kit, new HomeContext(History, Disposer, files => OpenWheelFor(files, null), Retry,
             op => op.StartsWith(Recipe.PresetPrefix, StringComparison.Ordinal) ? Presets().FirstOrDefault(p => p.PresetOperation == op)?.DisplayName(Loc.Language) ?? op
                 : Operation.IsConvert(op) ? Loc.Format("home.convertedTo", Operation.TargetOf(op).ToUpperInvariant()) : Catalog.Tool(op)?.Name(Loc.Language) ?? op,
-            _searchItems ??= ToolSearch.Items(Catalog, Registry.Supports), RunFromSearch));
+            _searchItems ??= [.. ToolSearch.Items(Catalog, Registry.Supports), .. ToolSearch.Utilities(UtilityIndex.Load(ToolsBundleFolder))],
+            RunFromSearch, slug => ShowTools(slug), UtilityIndex.Load(ToolsBundleFolder).Tools.Count));
         _homeWindow.Show();
         BringToFront(_homeWindow);
     }
@@ -1123,6 +1152,7 @@ internal sealed class AppHost : IDisposable
         };
         MenuItem Item(string key, Action run) { var i = new MenuItem { Header = Loc[key] }; i.Click += (_, _) => run(); return i; }
         menu.Items.Add(Item("tray.home", ShowHistory));
+        menu.Items.Add(Item("tray.tools", () => ShowTools(null)));
         menu.Items.Add(pause);
         var pauseHour = new MenuItem { Header = Loc["tray.pauseHour"] };
         pauseHour.Click += (_, _) =>

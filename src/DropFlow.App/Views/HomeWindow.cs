@@ -19,14 +19,17 @@ internal sealed record HomeContext(
     Action<HistoryEntry> Retry,
     Func<string, string> OperationName,
     IReadOnlyList<SearchItem>? Tools = null,
-    Action<SearchItem, IReadOnlyList<string>>? RunTool = null);
+    Action<SearchItem, IReadOnlyList<string>>? RunTool = null,
+    Action<string?>? OpenUtility = null,
+    int UtilityCount = 0);
 
 /// <summary>
 /// DropFlow's main window (tray → Open DropFlow, or a second launch): a drop zone that opens the wheel for the dropped files, an optional
 /// list that collects files first (reorder with Alt+Up / Alt+Down, Delete removes, "Choose action" opens the wheel in that order), and the
 /// recent conversions with a thumbnail and Open / Open with / Show in folder / Retry / Undo. Retry reuses the options of that run (never a
 /// password: tools that need one ask again). A search box at the top (Ctrl+K or Ctrl+F) finds any tool or conversion by name in English or
-/// Arabic, or by format ("dxf svg"), recently used ones first; picking one asks for the files and runs it like a wheel slice.
+/// Arabic, or by format ("dxf svg"), recently used ones first; picking one asks for the files and runs it like a wheel slice. The search
+/// also finds the browser tools (no file: UUIDs, passwords, colours…), which open in the Tools window; a card opens its hub.
 /// </summary>
 internal sealed class HomeWindow : Window
 {
@@ -140,6 +143,7 @@ internal sealed class HomeWindow : Window
         root.Children.Add(_collect);
         root.Children.Add(_collected);
         root.Children.Add(_choose);
+        if (ctx.OpenUtility is { } openUtility) root.Children.Add(ToolsCard(openUtility));
         root.Children.Add(ui.SectionTitle(ui.Loc["home.recent"]));
         root.Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 8), Children = { _search } });
         root.Children.Add(_recent);
@@ -155,6 +159,23 @@ internal sealed class HomeWindow : Window
             }
         };
         Rebuild();
+    }
+
+    /// <summary>"Tools that need no file": opens the Tools window on its hub.</summary>
+    private Border ToolsCard(Action<string?> open)
+    {
+        var ui = _ui;
+        var button = ui.Primary(_ctx.UtilityCount > 0 ? $"{ui.Loc["home.tools.open"]} ({_ctx.UtilityCount})" : ui.Loc["home.tools.open"]);
+        button.HorizontalAlignment = HorizontalAlignment.Left;
+        button.Margin = new Thickness(0, 6, 0, 0);
+        button.Click += (_, _) => open(null);
+        System.Windows.Automation.AutomationProperties.SetName(button, ui.Loc["home.tools.open"]);
+        var card = ui.Card(new StackPanel
+        {
+            Children = { ui.Text(ui.Loc["home.tools.title"], 15, weight: FontWeights.SemiBold), ui.Text(ui.Loc["home.tools.lead"], 12, muted: true), button },
+        }, 14);
+        card.Margin = new Thickness(0, 14, 0, 4);
+        return card;
     }
 
     // ------------------------------------------------------------------------------------------------------------------ search
@@ -188,7 +209,8 @@ internal sealed class HomeWindow : Window
     private ListBoxItem ResultRow(SearchItem item, bool recent)
     {
         var ui = _ui;
-        var formats = item.Formats.Count == 0 ? ui.Loc["home.find.anyFile"]
+        var formats = item.IsUtility ? ui.Loc["home.find.utility"]
+            : item.Formats.Count == 0 ? ui.Loc["home.find.anyFile"]
             : string.Join(", ", item.Formats.Take(8).Select(f => f.ToUpperInvariant())) + (item.Formats.Count > 8 ? " …" : "");
         var name = ui.Text(item.Name(ui.Loc.Language), 14, weight: FontWeights.SemiBold, wrap: false);
         var detail = ui.Text(recent ? $"{ui.Loc["home.find.recent"]} · {formats}" : formats, 12, muted: true, wrap: false);
@@ -198,7 +220,7 @@ internal sealed class HomeWindow : Window
             Background = item.IsConversion ? ui.Theme.Accent : ui.Theme.Wedge,
             Child = new TextBlock
             {
-                Text = item.IsConversion ? "⇄" : "⚙", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Text = item.IsConversion ? "⇄" : item.IsUtility ? "◆" : "⚙", FontSize = 15, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                 Foreground = item.IsConversion ? ui.Theme.TextOnAccent : ui.Theme.Text,
             },
         };
@@ -263,9 +285,17 @@ internal sealed class HomeWindow : Window
         }
     }
 
+    /// <summary>Picks a search result as a click would (tests).</summary>
+    internal void PickForTest(SearchItem item) => Pick(item);
+
     /// <summary>Asks for the files the picked tool takes, then runs it through the normal runner.</summary>
     private void Pick(SearchItem item)
     {
+        if (item.IsUtility)
+        {
+            _ctx.OpenUtility?.Invoke(item.UtilitySlug);
+            return;
+        }
         if (_ctx.RunTool is null) return;
         var name = item.Name(_ui.Loc.Language);
         var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = name };

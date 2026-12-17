@@ -15,6 +15,12 @@ public sealed record SearchItem(string Operation, bool IsConversion, string En, 
 {
     public string Name(string language) => language == "ar" ? Ar : En;
 
+    /// <summary>A browser tool of the Tools window (no file): its operation is "util:&lt;slug&gt;".</summary>
+    public bool IsUtility => Operation.StartsWith(ToolSearch.UtilityPrefix, StringComparison.Ordinal);
+
+    /// <summary>The page name of a browser tool ("uuid-generator"), or null for a file tool or conversion.</summary>
+    public string? UtilitySlug => IsUtility ? Operation[ToolSearch.UtilityPrefix.Length..] : null;
+
     internal string Haystack { get; init; } = "";
 }
 
@@ -26,6 +32,9 @@ public sealed record SearchItem(string Operation, bool IsConversion, string En, 
 public static class ToolSearch
 {
     public const string GeneralCategory = "general";
+
+    /// <summary>Operation prefix of the browser tools (<see cref="Utilities"/>).</summary>
+    public const string UtilityPrefix = "util:";
 
     /// <summary>Arabic-friendly search text: lower case, no tashkeel or tatweel, alef forms joined, taa marbuta = haa, alef maqsura = yaa.</summary>
     public static string Normalize(string text)
@@ -90,6 +99,20 @@ public static class ToolSearch
         }
         return items;
     }
+
+    /// <summary>
+    /// The browser tools of the offline Tools window (web/scripts/desktop-tools.mjs writes their index), found by their English and Arabic
+    /// names, their search words and their category: operation "util:&lt;slug&gt;", no input formats. Listed after the file tools.
+    /// </summary>
+    public static IReadOnlyList<SearchItem> Utilities(UtilityIndex index) =>
+        index.Tools.Select(t =>
+        {
+            var cat = index.Categories.GetValueOrDefault(t.Category);
+            return new SearchItem(UtilityPrefix + t.Slug, false, t.En, t.Ar, t.Category, [], false)
+            {
+                Haystack = Normalize($"{t.En} {t.Ar} {cat?.En} {cat?.Ar} {t.Slug.Replace('-', ' ')} {string.Join(' ', t.Keywords ?? [])}"),
+            };
+        }).ToList();
 
     /// <summary>
     /// The items matching <paramref name="query"/> (every word must appear), best first: recently used operations in the order given,

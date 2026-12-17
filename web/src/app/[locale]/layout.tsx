@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { routing, rtlLocales } from "@/i18n/routing";
 import { CommandPalette } from "@/components/CommandPalette";
+import { DESKTOP_EXPORT } from "@/lib/desktop";
 import { pageMetadata, siteMetadata } from "@/lib/seo";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "../globals.css";
@@ -70,7 +71,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider messages={messages}>
           {children}
-          <CommandPalette />
+          {DESKTOP_EXPORT ? null : <CommandPalette />}
         </NextIntlClientProvider>
       </body>
     </html>

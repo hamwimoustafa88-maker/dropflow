@@ -55,6 +55,16 @@ jobs:
           if ($v -notmatch '^\d+\.\d+\.\d+([-.+][0-9A-Za-z.-]+)?$') { throw "Not a version: '${{ inputs.version }}'" }
           echo "version=$v" >> $env:GITHUB_OUTPUT
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build the offline Tools bundle (the website's browser tools, for the Tools window)
+        working-directory: web
+        run: |
+          npm install --no-audit --no-fund
+          node scripts/desktop-tools.mjs
+
       - name: Publish the app for win-arm64 (self-contained)
         run: >
           dotnet publish src/DropFlow.App -c Release -r win-arm64 --self-contained
@@ -90,6 +100,7 @@ jobs:
           $b = [IO.File]::ReadAllBytes($sz); $pe = [BitConverter]::ToInt32($b, 0x3C); $m = '{0:X4}' -f [BitConverter]::ToUInt16($b, $pe + 4)
           "7za.exe: $m"; if ($m -ne 'AA64') { throw "7za.exe is not ARM64 (machine $m)." }
           Copy-Item LICENSE, THIRD-PARTY-NOTICES.md publish/app-arm64
+          Copy-Item web/.desktop-tools publish/app-arm64/tools-web -Recurse
           if (Test-Path tools/engines-arm64/SKIPPED.txt) { "::warning::Not bundled for ARM64: $(Get-Content tools/engines-arm64/SKIPPED.txt -Raw)" }
 
       - name: Install Velopack's packer

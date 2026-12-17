@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     // Generated at install/build time (scripts/vendor.mjs, scripts/build-sw.mjs): third-party files, not our code.
     "public/vendor/**",
     "public/sw.js",
+    // The Windows app's offline Tools bundle and its export (scripts/desktop-tools.mjs): built output.
+    ".next-*/**",
+    ".desktop-tools/**",
   ]),
 ]);
 

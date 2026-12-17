@@ -93,6 +93,12 @@ function build() {
   if (hadBuild) renameSync(join(root, ".next"), saved);
   try {
     rmSync(EXPORT, { recursive: true, force: true });
+    // The same preparation `npm run build` gets from "prebuild" (engines under /vendor, the share-image font): a fresh
+    // checkout (CI, the release) has neither, and the share image then failed to prerender during the export.
+    for (const step of ["vendor.mjs", "og-font.mjs"]) {
+      const p = spawnSync(process.execPath, [join(root, "scripts", step)], { cwd: root, stdio: "inherit" });
+      if (p.status !== 0) throw new Error(`desktop-tools: scripts/${step} failed (exit ${p.status})`);
+    }
     // `next build` sometimes stops with a "SecurityFatalError" notice on this machine: retry a few times.
     for (let attempt = 1; ; attempt++) {
       const r = spawnSync(process.execPath, [join(root, "node_modules", "next", "dist", "bin", "next"), "build"], {

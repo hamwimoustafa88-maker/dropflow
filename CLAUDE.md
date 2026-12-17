@@ -117,6 +117,9 @@ After every change to the project (code, docs, decisions, dependencies), before 
 3. Keep at most 30 entries here; move older ones to `docs/history.md`.
 
 ## Project History
+- 2026-12-17 — Vercel deployment storage 3.61 GB (owner: "check it and reduce it"): 39 kept deployments × ~90 MB (72 MB is `public/vendor`),
+  half of them Dependabot previews. Ignored Build Step set on the project via the Vercel MCP (only `main`, only when `web/` or `catalog/`
+  changed); retention policy left to the owner in the dashboard. — docs/vercel-costs.md
 - 2026-12-17 — Tools window wording (owner: "say 'runs on your computer' inside the app"): the desktop export rewrites the utilities' "in your browser"
   wording (`src/i18n/desktop-wording.ts`, applied in `request.ts` only when DROPFLOW_DESKTOP_EXPORT=1; user-agent parser and a CSS note keep theirs; test
   `desktop-wording.test.ts`), the "0 bytes" badge has no devtools note in the app (`NetBadge plain`); website text unchanged. — web/src/i18n, web/src/components/NetBadge.tsx
@@ -350,10 +353,3 @@ After every change to the project (code, docs, decisions, dependencies), before 
 - 2026-10-21 — Owner confirmed Vercel is live (https://dropflow.scouthub.dev) and that the Phase 0 drag test passed. Checked the live site from
   outside: /en, /ar, /en/app, /ar/app = 200, sw.js + manifest served, strict CSP on /app, noindex, no "open source"/GPL in copy.
   Docs updated (status ledger, deferred A1/A6). — docs/status.md, docs/deferred.md, CLAUDE.md
-- 2026-10-21 — Real-engine verification round (owner: "you may download what you need"): FFmpeg 9.0.2, qpdf 12.4.2, LibreOffice and four
-  AI models (Whisper tiny, u2netp, birefnet-lite, ultraface) installed/downloaded on the dev PC; full solution now 2,755 .NET tests, 0 skipped.
-  Real FFmpeg exposed two bugs, both fixed with tests: progress fell back to 0 on `out_time=N/A`, and "no audio track" was missed because
-  the cause is not the last stderr line. qpdf is found in versioned `Program Files\qpdf x.y.z`. New `dropflow models list|download|delete`
-  (download only with `--yes`); the CLI now targets Windows and carries the AI tools. First CI run (repo public for minutes, then private
-  again) found packaging bugs (git-ignored `AI/Models`, web lockfile / `npm ci` on Linux, Vercel `build-sw.mjs`), all fixed; the third CI run was green on all jobs and the repo is private again.
-  — src/DropFlow.Engines.Media/Ffmpeg, src/DropFlow.AI/Speech, src/DropFlow.Cli/**, src/DropFlow.Engines.Common/EngineLocator.cs, docs/status.md, docs/deferred.md

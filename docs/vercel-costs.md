@@ -38,6 +38,20 @@ Plan figures (vercel.com/pricing, 2026-11-12): Hobby 100 GB Fast Data Transfer +
      (the site once sat behind a bot checkpoint that showed visitors a dark page).
 3. Watch **Usage** (Fast Data Transfer, CDN Requests) for a month before changing plan.
 
+## Deployment storage (checked 2026-12-17)
+
+The dashboard showed 3.61 GB for this project. Cause: every deployment keeps its own copy of the output, about 90 MB each
+(`public/vendor` alone is 72 MB: ffmpeg 31, tesseract 16, ort 14, pdfjs 5, models 4.4, heif 2), and 39 deployments were kept.
+About half were Preview deployments of Dependabot branches, most of which (NuGet, GitHub Actions) do not touch the site at all.
+
+- **Done (project setting, not in the repo):** Settings → Git → Ignored Build Step =
+  `[ "$VERCEL_GIT_COMMIT_REF" != "main" ] && exit 0; git diff --quiet "${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}" HEAD -- . ../catalog`.
+  Only `main` builds, and only when `web/` or `catalog/` changed since the last successful deployment (a missing SHA in the
+  shallow clone makes git fail, so the build runs: the safe side). Dependabot web bumps get no preview; CI still tests them.
+- **Owner, in the dashboard:** Settings → Security → Deployment Retention Policy: Preview / Canceled / Errored = 1 week,
+  Production = 1 month (the current production deployment is never deleted). This removes the old deployments already stored.
+- Not done: moving `/vendor` off Vercel (see below) would cut each deployment to ~20 MB but adds a second origin.
+
 ## If traffic grows
 
 - Above ~500 GB a month, or a bill above ~$50: move only `/vendor` (the engines) to Cloudflare R2 behind a subdomain (no egress

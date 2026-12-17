@@ -11,8 +11,8 @@ multi-monitor/DPI untested) — remaining input-capture risk is tracked in `docs
 verified-vs-unverified ledger: read it before claiming anything works. Landing page (`web/`, ar/en, static, noindex) is done; CTAs
 are inert "Soon" badges until a release exists. GitHub: public repo `hamwimoustafa88-maker/dropflow` (remote `origin`, branch `main`); release v0.3.1 is live (2026-11-18; Windows x64 + ARM64, macOS, Linux, Android; unsigned except Android). Vercel: LIVE at https://dropflow.scouthub.dev (project `moustafa-hamwis-projects/dropflow`, checked from outside 2026-10-21); since 2026-11-11 the Vercel MCP connector reads deployments and build logs (team id `team_OrtB2bAfjUT4usaCRVFnerWJ`). No Vercel CLI login on this machine. External audit: Kashef (https://kashef.scouthub.dev, API key from the owner, never committed; scouthub.dev is verified there, so scans include active checks). .NET 10 SDK 10.0.402 is
 installed (new terminals may need a restart to see it on PATH). The dev machine now has FFmpeg 9.0.2, qpdf 12.4.2, LibreOffice, Tesseract and
-four AI models, and the installer ships FFmpeg, qpdf and Tesseract (+ Arabic data) inside (ADR-0012): users never download a program.
-`tools/fetch-engines.ps1` fetches them at build time (never commit binaries); engine-dependent tests skip visibly via `[EngineFact]` / `[ModelFact]`
+four AI models, and the installer ships FFmpeg, qpdf, Tesseract (+ Arabic data) and 7-Zip `7za.exe` 26.06 inside (ADR-0012): users never download a program.
+`tools/fetch-engines.ps1 [-Arch arm64] [-Only SevenZip,…]` fetches them at build time (never commit binaries); engine-dependent tests skip visibly via `[EngineFact]` / `[ModelFact]`
 when a program is missing.
 **Read before any task:** `docs/plan.md` (roadmap, Arabic), `docs/feature-catalog.md` (generated tool list),
 `docs/reference/tangerine-features.md` (parity baseline — DropFlow must never ship less than Tangerine in a category) and

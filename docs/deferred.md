@@ -97,7 +97,7 @@ Repository: https://github.com/hamwimoustafa88-maker/dropflow · this file: http
   never promises what the released app cannot do (done: deployed with v0.3.0).
 
 ## F. Browser-tools round 2026-12-16 (postponed on purpose)
-- **F1 Bundle 7-Zip** in the installer (fetch-engines.ps1) so `arc.encrypt` works everywhere; today it needs a 7-Zip already on the PC.
+- **F1 Bundle 7-Zip:** done 2026-12-17 (`engines\SevenZip\7za.exe` 26.06). The CLI zip still has no engines folder.
 - **F2 Web encryption** (7z/AES in the browser needs LZMA + AES written by hand) and a JS minifier (needs a full parser).
 - **F3 DXF:** linetypes (dashes), hatch patterns as lines, MTEXT word-wrap; real CAD-exported files to test. DWG stays out (owner declined ACadSharp).
 - **F4 Utilities on Windows/macOS/Linux/Android** (website only for now); ratl unit left out (no single honest value).

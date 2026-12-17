@@ -20,7 +20,7 @@ Last updated: 2026-11-18 (feature round, see the first section; before that 2026
   prompt when extracting an encrypted archive, Ctrl+K search in the Home window (snapshots ar/en, light/dark).
 - **NOT verified:** real microphone/screen/webcam recording and sound output; print-to-PDF look of invoices; Safari/Firefox/iPhone (only headless Edge);
   IndexedDB hand-over in Safari; DXF from a real CAD program (none on this PC); the extraction password prompt and the Home Ctrl+K with real input;
-  authenticator apps scanning the otpauth links. 7-Zip is NOT bundled in the installer: `arc.encrypt` needs a 7-Zip on the PC (else "needs engine").
+  authenticator apps scanning the otpauth links. 7-Zip 26.06 `7za.exe` (Extra package, no unRAR code) ships in the installer since 2026-12-17 (x64 verified locally; ARM64 checked in CI only).
 
 **Feature round 2026-11-18 (ideas adopted from another open-source converter, all code our own; plan in the owner's session):**
 - **Verified by tests on this PC** (`dotnet test DropFlow.sln`: every project green; web 1009 Vitest + lint + tsc; e2e 662 checks before the format merges):

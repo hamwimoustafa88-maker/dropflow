@@ -6,7 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { foreignUrls } from "@/lib/net-count";
 
-export function NetBadge({ className = "" }: { className?: string }) {
+/** `plain`: the count only, without the "check in your browser's developer tools" note (the Windows app's Tools window has no
+ *  developer tools, and its own request filter is what keeps pages offline there). */
+export function NetBadge({ className = "", plain = false }: { className?: string; plain?: boolean }) {
   const t = useTranslations("ux.net");
   const locale = useLocale();
   const [foreign, setForeign] = useState(0);
@@ -31,6 +33,16 @@ export function NetBadge({ className = "" }: { className?: string }) {
     }
     return () => po.disconnect();
   }, []);
+
+  const dot = <span aria-hidden="true" className={`size-2.5 rounded-full ${foreign === 0 ? "bg-ok" : "bg-warn"}`} />;
+  const label = <span data-testid="net-badge-text">{foreign === 0 ? t("zero") : t("some", { count: foreign })}</span>;
+  if (plain)
+    return (
+      <span className={`inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-3.5 text-sm font-semibold ${className}`} data-testid="net-badge" data-foreign={foreign}>
+        {dot}
+        {label}
+      </span>
+    );
 
   return (
     <details className={`group relative ${className}`} data-testid="net-badge" data-foreign={foreign}>

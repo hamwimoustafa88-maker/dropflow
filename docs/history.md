@@ -2,6 +2,14 @@
 
 Entries moved out of the "Project History" list in `CLAUDE.md` (which keeps the newest 30). Newest first.
 
+- 2026-10-21 — Owner feedback after running the app (Shift works; converting a document to an image offered a 350 MB LibreOffice
+  download — "I don't want anything external downloaded"; "the project is NOT open source"; "you may download what you need";
+  "make the repo public only temporarily to get past the GitHub billing block, I want it private"; Vercel is linked): (1) licence is now
+  proprietary — LICENSE, README, ADR-0010 (supersedes ADR-0001), landing/Settings/winget copy no longer say open source/GPL;
+  (2) helper-program install prompts are off by default (`AppSettings.OfferEngineInstalls`, Settings checkbox); (3) HTML, text, Markdown,
+  Word, spreadsheets, CSV/JSON and EPUB → PDF/PNG/JPG now use the built-in WebView2 browser (`IHtmlPdfRenderer`, `DocumentHtml`,
+  `BrowserDocumentTools`, `WebPageRenderer`; ADR-0011) with no LibreOffice; tested for real with no engine installed.
+  — LICENSE, docs/adr/0010-0011, src/DropFlow.Engines.{Pdf,Web}, src/DropFlow.App, web/messages, tests
 - 2026-10-21 — Closing round (owner: "complete everything remaining and defer what cannot be done now"): engine requirement can depend
   on the chosen option (`IConverter.EngineFor(op, options)`; runner asks options first; PDF "extreme" compression no longer demands qpdf);
   catalog `maxFiles` (Compare PDFs = exactly two); real-CLI acceptance run on real files (25/26, the failure is the fix above; redaction

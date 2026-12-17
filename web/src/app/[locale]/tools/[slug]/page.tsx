@@ -9,6 +9,7 @@ import { UtilityHost } from "@/components/UtilityHost";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo";
+import { DESKTOP_EXPORT } from "@/lib/desktop";
 import { UTILITIES, utilitiesIn, utilityBySlug } from "@/lib/utilities";
 
 // One utility: a static page per tool and locale. Its component is loaded in the browser; it gets only its own strings.
@@ -59,7 +60,7 @@ export default async function Page({ params }: Props) {
         <RecordRecent id={`util:${slug}`} />
         <p className="mt-3 text-lg text-muted">{t(`${slug}.description`)}</p>
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <NetBadge />
+          <NetBadge plain={DESKTOP_EXPORT} />
           <p className="text-sm text-muted">{t("common.localOnly")}</p>
         </div>
         <div className="mt-8">

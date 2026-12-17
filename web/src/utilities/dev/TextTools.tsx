@@ -58,7 +58,7 @@ export function WordCounter() {
   const t = useTranslations("utilities.word-counter");
   const c = useTranslations("utilities.common");
   const locale = useLocale();
-  const [src, setSrc] = useState("DropFlow converts files on your own device. لا ي\u064Fرفع أي ملف إلى الإنترنت، وكل شيء يحدث في متصفحك.");
+  const [src, setSrc] = useState("DropFlow converts files on your own device. لا ي\u064Fرفع أي ملف إلى الإنترنت، وكل شيء يحدث على جهازك.");
   const s = useMemo(() => textStats(src, locale), [src, locale]);
   const top = useMemo(() => topWords(src, 8, 3, locale), [src, locale]);
   const nf = new Intl.NumberFormat(locale);

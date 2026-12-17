@@ -117,6 +117,9 @@ After every change to the project (code, docs, decisions, dependencies), before 
 3. Keep at most 30 entries here; move older ones to `docs/history.md`.
 
 ## Project History
+- 2026-12-17 — Tools window wording (owner: "say 'runs on your computer' inside the app"): the desktop export rewrites the utilities' "in your browser"
+  wording (`src/i18n/desktop-wording.ts`, applied in `request.ts` only when DROPFLOW_DESKTOP_EXPORT=1; user-agent parser and a CSS note keep theirs; test
+  `desktop-wording.test.ts`), the "0 bytes" badge has no devtools note in the app (`NetBadge plain`); website text unchanged. — web/src/i18n, web/src/components/NetBadge.tsx
 - 2026-12-17 — v0.4.0 (owner: "bundle 7-Zip and release 0.4.0; the 95 tools must be in the Windows app too"): installer ships 7-Zip Extra `7za.exe` 26.06
   (`engines\SevenZip`, x64 + ARM64, pinned SHA-256, no unRAR code; `fetch-engines.ps1 -Only`); Tools window in the Windows app hosts an offline static export
   of the 95 utilities (`cd web && npm run desktop-tools` -> `web/.desktop-tools`, shipped as `tools-web\`; WebView2 on a virtual host, every other request
@@ -354,11 +357,3 @@ After every change to the project (code, docs, decisions, dependencies), before 
   (download only with `--yes`); the CLI now targets Windows and carries the AI tools. First CI run (repo public for minutes, then private
   again) found packaging bugs (git-ignored `AI/Models`, web lockfile / `npm ci` on Linux, Vercel `build-sw.mjs`), all fixed; the third CI run was green on all jobs and the repo is private again.
   — src/DropFlow.Engines.Media/Ffmpeg, src/DropFlow.AI/Speech, src/DropFlow.Cli/**, src/DropFlow.Engines.Common/EngineLocator.cs, docs/status.md, docs/deferred.md
-- 2026-10-21 — Owner feedback after running the app (Shift works; converting a document to an image offered a 350 MB LibreOffice
-  download — "I don't want anything external downloaded"; "the project is NOT open source"; "you may download what you need";
-  "make the repo public only temporarily to get past the GitHub billing block, I want it private"; Vercel is linked): (1) licence is now
-  proprietary — LICENSE, README, ADR-0010 (supersedes ADR-0001), landing/Settings/winget copy no longer say open source/GPL;
-  (2) helper-program install prompts are off by default (`AppSettings.OfferEngineInstalls`, Settings checkbox); (3) HTML, text, Markdown,
-  Word, spreadsheets, CSV/JSON and EPUB → PDF/PNG/JPG now use the built-in WebView2 browser (`IHtmlPdfRenderer`, `DocumentHtml`,
-  `BrowserDocumentTools`, `WebPageRenderer`; ADR-0011) with no LibreOffice; tested for real with no engine installed.
-  — LICENSE, docs/adr/0010-0011, src/DropFlow.Engines.{Pdf,Web}, src/DropFlow.App, web/messages, tests

@@ -1,0 +1,473 @@
+{
+  "/tools/zakat-calculator": {
+    "title": "Zakat calculator for money, gold and silver | DropFlow",
+    "sections": [
+      { "h": "How the calculator works", "p": [
+        "Add what you own: cash, bank balance, gold, silver, investments, trade goods and money that people owe you and that you expect to get back. The calculator takes away the debts you must pay now.",
+        "It compares the result with the nisab, the minimum amount on which zakat is due. The nisab is the value of 85 g of pure gold or 595 g of silver. If your total reaches the nisab, zakat is 2.5% of the whole total.",
+        "You type the price of one gram of pure gold and one gram of silver yourself. The page does not fetch prices, so use today's price in your own currency."
+      ] },
+      { "h": "A worked example", "p": [
+        "Suppose one gram of 24-karat gold costs 80. The gold nisab is then 85 × 80 = 6,800.",
+        "You have 5,000 in cash, 3,000 in the bank and 100 g of 24-karat gold worth 8,000. You owe 1,000 now. Your total is 15,000, which is above 6,800, so zakat is 15,000 × 2.5% = 375."
+      ] },
+      { "h": "What it does not cover", "p": [
+        "Crops, livestock and rented property have their own rules, and this page does not calculate them. It also does not check that a full lunar year has passed on your money, which is another condition. Ask a scholar you trust about any case you are not sure of."
+      ] }
+    ],
+    "faq": [
+      { "q": "Should I use the gold nisab or the silver nisab?", "a": "Scholars differ. You can choose gold, silver, or the lower of the two. The lower one means that more people pay zakat." },
+      { "q": "How is 21-karat or 18-karat gold counted?", "a": "The calculator counts only the pure gold inside it. For example, 100 g of 21-karat gold holds 87.5 g of pure gold." },
+      { "q": "Is zakat due on jewellery that I wear?", "a": "Some scholars exempt jewellery in normal use and others do not. Leave it out or include it, according to the opinion you follow." }
+    ]
+  },
+  "/tools/hijri-converter": {
+    "title": "Hijri to Gregorian date converter (both ways) | DropFlow",
+    "sections": [
+      { "h": "How the conversion works", "p": [
+        "Pick a Gregorian date to see the Hijri date, or enter a Hijri day, month and year to see the Gregorian one. You also get the date in ISO form (year-month-day), which is handy for forms and spreadsheets.",
+        "The converter uses the Umm al-Qura calendar that is built into your browser. This calendar has tables for the years 1300 to 1600 AH, which is about 1882 to 2174. Outside these years the page uses an arithmetic calendar, so treat those dates as approximate."
+      ] },
+      { "h": "Examples", "p": [
+        "1 January 2027 is 23 Rajab 1448. The first day of Ramadan 1448 in the Umm al-Qura calendar is 8 February 2027.",
+        "Someone born on 10 May 1995 was born on 10 Dhu al-Hijjah 1415."
+      ] },
+      { "h": "Why your country's date can differ", "p": [
+        "Some countries start the month when the new moon is seen, and others use their own calculation. The result can be a day earlier or later than the date announced where you live.",
+        "For Ramadan, Eid and the days of Hajj, follow the announcement of the authority in your country. Use the converter to plan, and to read dates on certificates, contracts and old papers."
+      ] }
+    ],
+    "faq": [
+      { "q": "Why does the Hijri date move every year?", "a": "A Hijri year has 354 or 355 days, so it is about 11 days shorter than a Gregorian year. Each occasion comes earlier in the Gregorian year than it did the year before." },
+      { "q": "Does the Hijri day start at midnight?", "a": "In Islamic practice the day starts at sunset. The converter matches whole calendar days, so after sunset the religious date may already be the next day." },
+      { "q": "Can I use it for official papers?", "a": "Saudi Arabia uses the Umm al-Qura calendar officially. For papers in another country, check which calendar the office uses." }
+    ]
+  },
+  "/tools/prayer-times": {
+    "title": "Prayer times by city or coordinates | DropFlow",
+    "sections": [
+      { "h": "How the times are calculated", "p": [
+        "Choose a city from the list, type coordinates, or press \"Use my location\". The page reads your location only when you press that button, and it does not send it anywhere.",
+        "The times come from the position of the sun at that place and date. The page shows the qibla direction for the same place."
+      ] },
+      { "h": "Choosing a method", "p": [
+        "Fajr and Isha depend on how far the sun is below the horizon, and each authority uses its own angles. The Muslim World League uses 18° for Fajr and 17° for Isha. Egypt uses 19.5° and 17.5°, Karachi uses 18° for both, and ISNA uses 15° for both.",
+        "The Umm al-Qura method sets Fajr at 18.5° and Isha 90 minutes after Maghrib. In Ramadan it uses 120 minutes. There are also methods for Dubai, Kuwait and Qatar.",
+        "Pick the method that your local mosque follows. For Asr you can choose the standard rule or the later Hanafi rule."
+      ] },
+      { "h": "How close the times are", "p": [
+        "The results are usually within one or two minutes of published timetables. Many timetables add a few minutes for safety, so follow your mosque if the two differ. In countries far to the north, the page has special rules for nights that never get fully dark."
+      ] }
+    ],
+    "faq": [
+      { "q": "My city is not in the list. What can I do?", "a": "Type its latitude and longitude. You can read them in any map application, and two decimal places are enough." },
+      { "q": "Why is Isha different from my mosque's time?", "a": "The mosque probably follows another method. Change the method and compare Fajr and Isha again." },
+      { "q": "Does the page give an alert at prayer time?", "a": "No. It shows the times for the day you choose." }
+    ]
+  },
+  "/tools/arabic-numerals": {
+    "title": "Convert Arabic numerals: 123 to ١٢٣ and back | DropFlow",
+    "sections": [
+      { "h": "Three sets of digits", "p": [
+        "The digits 0 to 9 are used in most of the world and in North Africa. The Arabic-Indic digits ٠ to ٩ are common in Egypt, the Levant and the Gulf. Persian and Urdu use ۰ to ۹, where 4, 5 and 6 have other shapes.",
+        "Paste a text, choose the set you want, and the page changes only the digits. The words around them stay as they are."
+      ] },
+      { "h": "Examples", "p": [
+        "\"Room 205\" becomes \"Room ٢٠٥\". A phone number written as ٠٣ ١٢٣ ٤٥٦ becomes 03 123 456, so you can paste it into a form that refuses Arabic digits.",
+        "If you turn on the separators, 1,250.75 becomes ١٬٢٥٠٫٧٥. Arabic text uses its own decimal and thousands marks, and mixing them with the Western ones can make a price hard to read."
+      ] },
+      { "h": "When you need it", "p": [
+        "Spreadsheets, bank forms and programs often accept only the digits 0 to 9. A column typed with Arabic-Indic digits may be read as text, and then the sum shows zero. Convert the column first, then paste it back.",
+        "The other direction helps when you prepare an invitation, a school sheet or a sign in Arabic and want one style of digits from start to end."
+      ] }
+    ],
+    "faq": [
+      { "q": "Which digits are the \"Arabic numerals\"?", "a": "In English, \"Arabic numerals\" means 0 to 9. The digits ٠ to ٩ are called Arabic-Indic, and many Arabic speakers call them Indian digits." },
+      { "q": "Will the order of a number change?", "a": "No. Numbers are written from the largest place to the smallest in all three sets, also inside Arabic text." },
+      { "q": "Should I turn on the separators for phone numbers?", "a": "No. Use them for prices and quantities. Leave them off for phone numbers, dates and version numbers." }
+    ]
+  },
+  "/tools/passphrase-generator": {
+    "title": "Passphrase generator, English and Arabic | DropFlow",
+    "sections": [
+      { "h": "Why a passphrase", "p": [
+        "A passphrase is a password made of several random words. It is longer than a normal password, and it is easier to remember and to type on a phone.",
+        "Its strength comes from chance. The page picks each word with the secure random source of your browser. A sentence that you invent yourself is weaker, because people choose words that go together."
+      ] },
+      { "h": "How many words you need", "p": [
+        "The page shows the strength in bits. Each extra bit doubles the number of guesses that an attacker needs.",
+        "The English list has 794 words, so each word adds about 9.6 bits. Five words give about 48 bits and six words give about 58. The Arabic list has 375 words, about 8.6 bits each, so an Arabic passphrase needs one more word for a similar strength.",
+        "Use six words or more for important accounts, such as your e-mail or your password manager."
+      ] },
+      { "h": "Options", "p": [
+        "You can choose the separator between the words, start each word with a capital letter, and add a number. These help with sites that demand a capital letter or a digit. They add little strength, so add a word when you want a stronger passphrase."
+      ] }
+    ],
+    "faq": [
+      { "q": "Does DropFlow keep the passphrase?", "a": "No. The page makes it on your device and does not send it. Save it in a password manager, or write it down and keep the paper in a safe place." },
+      { "q": "Can I use the same passphrase for several sites?", "a": "No. If one site leaks it, someone can try it on the others. Make a new one for each account." },
+      { "q": "Will an Arabic passphrase work everywhere?", "a": "Many sites accept Arabic letters, but some do not. You also need an Arabic keyboard on every device you sign in from. Use the English list if you are not sure." }
+    ]
+  },
+  "/tools/pii-redactor": {
+    "title": "Hide personal data in text before you share it | DropFlow",
+    "sections": [
+      { "h": "What it finds", "p": [
+        "Paste a text and the page marks e-mail addresses, phone numbers, links, bank card numbers, IBANs, Emirates ID numbers, Saudi ID numbers and IPv4 addresses. You choose which kinds to hide.",
+        "For card numbers, IBANs and Emirates IDs it also checks the control digits. A long order number is therefore rarely mistaken for a card."
+      ] },
+      { "h": "Three ways to hide", "p": [
+        "You can put a label in place of the data, cover it with dots, or keep only the last four characters. With the last option, sara@example.com becomes s•••@example.com.",
+        "Labels are the best choice when you give the text to an AI assistant. The assistant still understands that a phone number was there, and it never sees the number."
+      ] },
+      { "h": "What it misses", "p": [
+        "The page does not find names, street addresses or medical details. It does not look for Lebanese ID numbers either, because they have no published fixed format.",
+        "A Saudi ID is recognised only by its shape: ten digits that start with 1 or 2. Another ten-digit number can be hidden by mistake. Read the result once before you send it."
+      ] }
+    ],
+    "faq": [
+      { "q": "Is my text sent to a server?", "a": "No. The search runs inside the page on your own device." },
+      { "q": "Does it work with Arabic digits?", "a": "Yes. It reads ٠-٩ like 0-9, so a phone number written with Arabic digits is found too." },
+      { "q": "Can I use it for a PDF?", "a": "Copy the text of the PDF and paste it here. To black out data inside the PDF file itself, use the redact tool in the DropFlow desktop app." }
+    ]
+  },
+  "/tools/word-counter": {
+    "title": "Word counter for Arabic and English text | DropFlow",
+    "sections": [
+      { "h": "What it counts", "p": [
+        "The page counts words, characters with and without spaces, sentences, paragraphs and lines. It counts Arabic words separately, which helps with a text that mixes two languages.",
+        "It also lists the words you use most. If one word appears many times in a short text, you may want to replace some of them."
+      ] },
+      { "h": "Reading and speaking time", "p": [
+        "Reading time uses 200 words a minute for English and 150 for Arabic. Speaking time uses 130 words a minute.",
+        "For example, a speech of 650 words takes about five minutes to say. If you have three minutes on stage, aim for about 390 words. These are averages, so read your text aloud once with a timer."
+      ] },
+      { "h": "Common uses", "p": [
+        "Students check the limit of an essay. Writers check the length of an article, a page title or a description for search results. People who record a voice-over use the speaking time to fit the text to the video.",
+        "Form fields often limit characters and not words. In that case, look at the count with spaces, because most forms count spaces too."
+      ] }
+    ],
+    "faq": [
+      { "q": "Why is the number different in my word processor?", "a": "Programs do not agree on what a word is. A web address, a number or two words joined by a hyphen may count as one word or as several." },
+      { "q": "How are Arabic words counted?", "a": "A word is counted with everything attached to it. For example, \"وبالكتاب\" is one word, although English needs three words to say it." },
+      { "q": "Is there a limit on the length of the text?", "a": "The page sets no word limit. A very long text, such as a whole book, may make the page slower." }
+    ]
+  },
+  "/tools/invoice-generator": {
+    "title": "Free invoice generator in English and Arabic | DropFlow",
+    "sections": [
+      { "h": "What you can put on the invoice", "p": [
+        "Write the invoice in English or Arabic. The Arabic layout runs from right to left. Add your logo (under 300 KB), your details, the client's details, the items, a discount for one item or for the whole invoice, shipping and notes.",
+        "You can add more than one tax. You can also enter what the client has already paid, and the invoice shows the balance. There are 19 currencies, including the US dollar, the Lebanese pound, the Saudi riyal and the UAE dirham."
+      ] },
+      { "h": "A worked example", "p": [
+        "You sell three hours of work at 40 each, so the subtotal is 120. A 10% discount brings it to 108. VAT of 11% on 108 is 11.88, and the total is 119.88.",
+        "The page takes the discount off before it adds the tax. Check that this matches the rule in your country."
+      ] },
+      { "h": "Save it as a PDF", "p": [
+        "Press the print button and choose \"Save as PDF\" in the print window. The text in the PDF stays sharp, and the client can select it."
+      ] }
+    ],
+    "faq": [
+      { "q": "Where is my invoice kept?", "a": "The draft stays in this browser on this device. If you clear the browser's data, the draft goes too, so save the PDF." },
+      { "q": "Is it valid for tax?", "a": "The page writes what you enter. Some countries, such as Saudi Arabia, require electronic invoices from systems that meet their rules, and this page is not one of them. Ask your accountant." },
+      { "q": "Does it number invoices for me?", "a": "Write the number yourself and keep one series without gaps, for example 2027-001, 2027-002." }
+    ]
+  },
+  "/tools/vat-calculator": {
+    "title": "VAT calculator: add or remove VAT | DropFlow",
+    "sections": [
+      { "h": "Two directions", "p": [
+        "To add VAT, enter the price without tax. The page shows the tax and the final price. To remove VAT, enter a price that already includes it, and the page shows the price before tax.",
+        "You can type any rate. The usual rates at the time of writing are 11% in Lebanon, 15% in Saudi Arabia, 5% in the UAE, 14% in Egypt and 16% in Jordan. Rates change, and some goods have a lower rate or none, so check the current rule."
+      ] },
+      { "h": "Worked examples", "p": [
+        "Adding: a service costs 200 before tax. With 11% VAT the tax is 22 and the client pays 222.",
+        "Removing: a receipt shows 230 with 15% VAT inside. The price before tax is 230 ÷ 1.15 = 200, and the tax is 30."
+      ] },
+      { "h": "The mistake to avoid", "p": [
+        "Many people remove VAT by taking 15% off the final price. For 230 this gives 195.50, which is wrong. The 15% was calculated on the smaller price, so you must divide by 1.15 and not subtract.",
+        "The gap grows with the amount. On an invoice of 23,000, the wrong method gives 19,550 when the right answer is 20,000."
+      ] }
+    ],
+    "faq": [
+      { "q": "What is the formula for removing VAT?", "a": "Divide the price by 1 plus the rate. For 11% divide by 1.11, for 5% divide by 1.05, and for 15% divide by 1.15." },
+      { "q": "Can I calculate several items at once?", "a": "Add them up first if they share one rate. For a list of items with a total, use the invoice generator." },
+      { "q": "Is a discount taken off before or after VAT?", "a": "Usually the seller takes the discount off first and calculates VAT on the lower price. Check the rule in your country." }
+    ]
+  },
+  "/tools/age-calculator": {
+    "title": "Age calculator in years, months and days | DropFlow",
+    "sections": [
+      { "h": "What you get", "p": [
+        "Enter a birth date and the page shows the age in years, months and days. It also shows the total in months, weeks and days, the date of the next birthday, and the birth date in the Hijri calendar.",
+        "You can change the second date. This gives the age on a past or future day, such as the first day of school or the day a contract starts."
+      ] },
+      { "h": "A worked example", "p": [
+        "Someone born on 10 May 1995 is 31 years, 7 months and 22 days old on 1 January 2027. The count goes in steps: 31 full years to 10 May 2026, then 7 full months to 10 December, then 22 days.",
+        "The Hijri birth date is 10 Dhu al-Hijjah 1415."
+      ] },
+      { "h": "When the exact day matters", "p": [
+        "Schools, sports leagues and scout groups often accept a child by age on a fixed day. Put that day in the second field and you have the answer without counting on your fingers.",
+        "Someone born on 29 February has a birthday on 28 February in a normal year in this calculator. Some countries use 1 March in their laws, so check if the date decides a right."
+      ] }
+    ],
+    "faq": [
+      { "q": "Why do two calculators give different days?", "a": "Months do not have the same length. Some calculators divide the total days by 30, and this one counts real calendar months." },
+      { "q": "What is my age in Hijri years?", "a": "A Hijri year is about 11 days shorter, so your age in Hijri years is higher. The difference is about one year for every 33." },
+      { "q": "Is the birth date saved?", "a": "No. The page calculates on your device and does not send the date." }
+    ]
+  },
+  "/tools/contrast-checker": {
+    "title": "Color contrast checker, WCAG 2.2 AA and AAA | DropFlow",
+    "sections": [
+      { "h": "What the numbers mean", "p": [
+        "Contrast is a ratio between 1:1 (the same color) and 21:1 (black on white). Text with low contrast is hard to read in sunlight, on a weak screen or with poor sight.",
+        "WCAG 2.2 level AA asks for 4.5:1 for normal text and 3:1 for large text. Level AAA asks for 7:1 and 4.5:1. Text is large from 24 px, or from about 19 px when it is bold. Icons and the borders of form fields need 3:1."
+      ] },
+      { "h": "A worked example", "p": [
+        "The gray #777777 on white has a ratio of 4.48:1. It looks close enough to 4.5, but it fails, because the rule does not allow rounding up. The gray #767676 is one step darker, has 4.54:1 and passes.",
+        "When a color fails, the page suggests the nearest color of the same hue that passes. You keep your brand color and change only how light it is."
+      ] },
+      { "h": "What to check on a page", "p": [
+        "Check the body text, the text on buttons, links, gray hints inside form fields and text over pictures. For a picture, test the lightest and the darkest area behind the words.",
+        "Check the dark theme separately. A color that passes on white can fail on dark gray."
+      ] }
+    ],
+    "faq": [
+      { "q": "Which level should I aim for?", "a": "AA is the usual target, and many accessibility laws refer to it. Use AAA for long texts if your colors allow it." },
+      { "q": "Do logos need to pass?", "a": "No. WCAG makes an exception for logos, for decoration and for disabled buttons." },
+      { "q": "Is contrast enough for color-blind people?", "a": "It helps, but do not use color alone to give information. Add a word or an icon, for example next to a red error field." }
+    ]
+  },
+  "/tools/screen-recorder": {
+    "title": "Free online screen recorder with sound | DropFlow",
+    "sections": [
+      { "h": "How to record", "p": [
+        "When you start, the browser asks what to share: the whole screen, one window or one tab. Choose it, then speak if you turned on the microphone. Press stop when you finish, watch the result, and save it.",
+        "The recording stays inside the page until you save it. If you close the tab first, you lose it."
+      ] },
+      { "h": "Recording sound", "p": [
+        "There are two sources of sound: the shared screen and your microphone. For the sound of a video or a meeting in a tab, share that tab and tick the sound box in the browser's window.",
+        "The browser and the system decide whether the sound of a whole screen or a window can be shared. Make a ten-second test before a long recording."
+      ] },
+      { "h": "Before you share your screen", "p": [
+        "Close private windows and turn off message alerts. Share one tab instead of the whole screen when you can, because then nothing else appears in the video.",
+        "If you record a call, tell the other people and get their consent. In many countries the law asks for it."
+      ] }
+    ],
+    "faq": [
+      { "q": "Which format does it save?", "a": "WebM, which plays in modern browsers. If a program needs MP4, convert the file in the DropFlow web app." },
+      { "q": "Does it work on a phone?", "a": "Usually not. Most phone browsers cannot share the screen. Use the screen recorder that comes with the phone." },
+      { "q": "Is there a time limit or a watermark?", "a": "The page sets no time limit and adds no watermark. A long recording uses more memory, so split a long lesson into parts." }
+    ]
+  },
+  "/convert/heic-to-jpg": {
+    "sections": [
+      { "h": "Why convert HEIC", "p": [
+        "iPhones save photos as HEIC because the files are small. Many websites, printers and older programs cannot open them. JPG opens almost everywhere.",
+        "You can convert in the browser, one photo or many at once. The page reads the HEIC file on your device and saves a JPG with the same width and height."
+      ] },
+      { "h": "What changes in the photo", "p": [
+        "JPG is a lossy format, so a little detail is lost. DropFlow saves at high quality (92%), and the difference is hard to see. The JPG may be larger than the HEIC file.",
+        "In the browser, the new file does not keep the hidden photo data, such as the place and the date. This is good before you post a photo. Keep the original if you sort your album by date."
+      ] },
+      { "h": "Good to know", "p": [
+        "A Live Photo has a still picture and a short video. The JPG holds only the still picture. A very large photo needs more memory, so convert fewer photos at a time on an old phone or computer."
+      ] }
+    ],
+    "faq": [
+      { "q": "Are my photos uploaded?", "a": "No. The conversion happens on your device. You can turn off the internet after the page has loaded the converter and try it." },
+      { "q": "Can my iPhone take JPG photos directly?", "a": "Yes. Open Settings, then Camera, then Formats, and choose Most Compatible. New photos are then saved as JPG." },
+      { "q": "Should I choose JPG or PNG?", "a": "JPG for photos. PNG gives a much larger file for a photo with no visible gain." }
+    ]
+  },
+  "/convert/png-to-jpg": {
+    "sections": [
+      { "h": "When JPG is the better choice", "p": [
+        "PNG keeps every pixel, so a photo saved as PNG is a heavy file. The same photo as JPG is often several times smaller, and it loads faster on a website or in an e-mail.",
+        "Keep PNG for logos, drawings and screenshots with small text. JPG puts faint marks around sharp edges, and you can see them on letters."
+      ] },
+      { "h": "What happens to transparency", "p": [
+        "JPG has no transparent areas. DropFlow puts white behind the picture. A logo with a transparent background will therefore have a white box when you place it on a colored page.",
+        "If you need a small file that keeps transparency, convert to WebP instead."
+      ] },
+      { "h": "Quality and size", "p": [
+        "The browser converter saves at 92% quality and keeps the same width and height. To make the file smaller, use the compress tool in the web app and choose a lower quality or a target size in KB.",
+        "Do not save a JPG as JPG again and again. A little detail is lost each time, so keep the PNG as your original."
+      ] }
+    ],
+    "faq": [
+      { "q": "Can I convert many PNG files together?", "a": "Yes. Drop them together and each one becomes a separate JPG with the same name." },
+      { "q": "Why is my JPG larger than the PNG?", "a": "This happens with simple pictures such as a chart or a logo with few colors. PNG stores flat areas very well, so keep the PNG in that case." },
+      { "q": "Is JPG the same as JPEG?", "a": "Yes. They are two spellings of the same format, and you can rename one to the other." }
+    ]
+  },
+  "/convert/webp-to-jpg": {
+    "sections": [
+      { "h": "Why a saved picture is WebP", "p": [
+        "Many websites show pictures as WebP because the files are small. When you save such a picture, you get a .webp file. Some photo programs, print shops and upload forms refuse it, and JPG solves that.",
+        "Drop the file into the web app and choose JPG. Your browser already knows how to read WebP, so the page needs no extra download for it."
+      ] },
+      { "h": "What changes", "p": [
+        "The width and height stay the same. The page saves the JPG at 92% quality, and the file is usually larger than the WebP.",
+        "Transparent areas become white, because JPG has no transparency. If the picture is a logo or a sticker, convert it to PNG to keep the background clear.",
+        "An animated WebP becomes one still picture. To keep the movement you need a video or GIF format."
+      ] },
+      { "h": "A better picture first", "p": [
+        "Converting does not add detail. If the WebP is a small preview, the JPG is small too. Open the full-size picture on the website before you save it.",
+        "Check that you may use the picture. Changing the format does not change who owns it."
+      ] }
+    ],
+    "faq": [
+      { "q": "Can I just rename .webp to .jpg?", "a": "No. The content stays WebP, and many programs will still refuse to open it. The file has to be converted." },
+      { "q": "Does it work with several files?", "a": "Yes. Drop them together, and you get one JPG for each WebP." },
+      { "q": "How do I go back to WebP?", "a": "The web app also saves WebP in browsers that can write it. Each conversion loses a little detail, so keep the first file." }
+    ]
+  },
+  "/convert/pdf-to-word": {
+    "sections": [
+      { "h": "What you get in Word", "p": [
+        "The DropFlow app for your computer reads the text of the PDF and builds a new Word document. It rebuilds headings, lists and tables, and it sets Arabic paragraphs from right to left. You can then edit the text.",
+        "This works best with letters, reports, contracts and articles, where the text matters more than the design."
+      ] },
+      { "h": "What can change", "p": [
+        "A PDF stores where each letter sits on the page. It does not store paragraphs the way Word does. Fonts, spacing and line breaks may therefore differ from the original, and the pictures are not carried over.",
+        "A brochure with columns and text over pictures will need work by hand. Compare the numbers and the names with the PDF before you send the new file."
+      ] },
+      { "h": "Scanned pages", "p": [
+        "A scan is a picture of text. The Windows app reads it with text recognition (OCR) in Arabic and English, and it tells you that it did. Recognition makes mistakes, above all with faint print, stamps and handwriting, so read the result line by line."
+      ] }
+    ],
+    "faq": [
+      { "q": "Can I do this in the browser?", "a": "No. This conversion needs the free app. In the browser you can save a PDF as plain text or as pictures." },
+      { "q": "My PDF has a password. What now?", "a": "If you know the password, unlock the file first with the unlock tool in the app. DropFlow does not break passwords." },
+      { "q": "Is the original PDF changed?", "a": "No. The app writes a new .docx file and leaves the PDF as it is." }
+    ]
+  },
+  "/convert/pdf-to-excel": {
+    "sections": [
+      { "h": "How tables are found", "p": [
+        "The DropFlow app for your computer looks for tables in the PDF. Each table gets its own sheet, and the name of the sheet tells you the page. If there are no tables, each page becomes a sheet with one row for each line of text.",
+        "Arabic tables open from right to left."
+      ] },
+      { "h": "How numbers are handled", "p": [
+        "A value such as 1,234.50 becomes a real number, so you can add it up at once. A value such as 007, a phone number or a fraction stays as text, because changing it could damage it. Numbers with more than 15 digits also stay as text.",
+        "For example, a price list with 40 rows gives you a sheet with 40 rows. Select the price column and compare its sum with the total printed in the PDF. If they match, the columns are right."
+      ] },
+      { "h": "What needs a check", "p": [
+        "Merged cells, tables without lines and tables that continue on the next page can end up in the wrong column or in two sheets. Only text and tables are converted. Charts, colors and formulas are not, because a PDF does not hold the formulas."
+      ] }
+    ],
+    "faq": [
+      { "q": "Does it work with a scanned table?", "a": "The Windows app reads scans with text recognition. Check every number, because a 3 can become an 8." },
+      { "q": "Can I convert only some pages?", "a": "Split the PDF first and keep the pages you need. The split tool works in the browser too." },
+      { "q": "Why are some numbers aligned like text?", "a": "They probably have a form that is not certain, such as 1,5 or a number with a unit. Correct them in Excel after you check what they mean." }
+    ]
+  },
+  "/convert/pdf-to-jpg": {
+    "sections": [
+      { "h": "One picture for each page", "p": [
+        "The page draws every page of the PDF and saves it as a JPG. A PDF with ten pages gives ten pictures. You can do it in the browser, and the file stays on your device.",
+        "This is useful when you want to post a page on social media, put it in a presentation, or send it to someone who cannot open a PDF."
+      ] },
+      { "h": "Choosing the size", "p": [
+        "The normal conversion draws each page at twice its basic size. An A4 page becomes about 1190 × 1684 pixels, which is clear on a screen.",
+        "For print or for small text, use the \"Save pages as images\" tool in the web app. There you can choose three times the size, PNG in place of JPG, and only some pages, for example 1-3, 5."
+      ] },
+      { "h": "What you lose", "p": [
+        "A picture has no text that you can select, search or copy, and links stop working. A screen reader cannot read it either. If you publish the picture, add a description, and share the PDF next to it when you can."
+      ] }
+    ],
+    "faq": [
+      { "q": "Is JPG or PNG better for a PDF page?", "a": "PNG is sharper for pages with text and lines. JPG is smaller and suits pages full of photos." },
+      { "q": "Can I take the pictures out of the PDF?", "a": "This conversion takes a picture of the whole page. It does not extract the original photos inside it." },
+      { "q": "It does not open my file. Why?", "a": "The PDF may be protected with a password or damaged. Unlock it with the password you know, then try again." }
+    ]
+  },
+  "/convert/word-to-pdf": {
+    "sections": [
+      { "h": "Why send a PDF", "p": [
+        "A Word file can look different on another computer if a font is missing. A PDF looks the same everywhere, and the reader cannot change it by accident. Schools, employers and offices often ask for it.",
+        "The free DropFlow app converts .docx files on your own computer, so a contract or a CV never leaves it."
+      ] },
+      { "h": "How the result looks", "p": [
+        "The Windows app reads the headings, lists, tables, links and bold or italic text, and prints them in a clean layout. It does not copy the exact Word page. Pictures, headers, footers, footnotes and comments are not included.",
+        "This suits a letter, notes, a report made of text, or a study sheet."
+      ] },
+      { "h": "When to use Word itself", "p": [
+        "If the document has a logo, page numbers or a careful design, open it in Word and choose Save As, then PDF. Word knows its own layout best. The same is true for a CV with columns.",
+        "Whichever way you choose, open the PDF and look at every page before you send it."
+      ] }
+    ],
+    "faq": [
+      { "q": "Does it work with Arabic documents?", "a": "Yes. Arabic text runs from right to left in the PDF, and you can search it and copy it." },
+      { "q": "Can I convert an old .doc file?", "a": "On Windows, the app needs LibreOffice for .doc files. LibreOffice is a free program that you can install from the app's settings." },
+      { "q": "Why is there no browser version?", "a": "The web app does not convert Office files. Its other tools work with a PDF once you have it, such as merge, split and page numbers." }
+    ]
+  },
+  "/convert/jpg-to-pdf": {
+    "sections": [
+      { "h": "Put your pictures in one file", "p": [
+        "An office or a school often asks for one PDF and not five photos. Drop the pictures together in the web app, choose the \"Create a PDF\" tool, and you get one PDF with one picture on each page.",
+        "The pages follow the order of the files. Name them 1, 2, 3 before you start, and check the order in the PDF."
+      ] },
+      { "h": "Page size", "p": [
+        "There are two choices. \"Fit\" makes each page as large as its picture, which is good for viewing on a screen. \"A4\" puts each picture in the middle of an A4 page with a small margin, which is good for printing. A wide picture gets a page turned on its side."
+      ] },
+      { "h": "Photos of documents", "p": [
+        "Lay the paper flat, use daylight, and hold the phone straight above it. Cut away the table around the paper with the crop tool before you make the PDF.",
+        "The text in the photo stays a picture, so nobody can search it. If you need text that can be searched, run text recognition on it.",
+        "Photos from a phone are large. If the upload form has a limit, compress the pictures first, or compress the PDF after."
+      ] }
+    ],
+    "faq": [
+      { "q": "Do the pictures lose quality?", "a": "No. An upright JPG goes into the PDF as it is. A photo that the phone marked as rotated is stored without loss, and this can make the PDF larger." },
+      { "q": "Can I add PNG or HEIC pictures too?", "a": "Yes. You can mix picture formats in the same PDF." },
+      { "q": "How do I add a page later?", "a": "Make a PDF from the new picture, then join the two files with the merge tool." }
+    ]
+  },
+  "/convert/mp4-to-mp3": {
+    "sections": [
+      { "h": "Take the sound out of a video", "p": [
+        "A lesson, a talk or an interview is easier to follow as sound when you walk or drive. The converter drops the picture and saves the sound as MP3, which plays on every phone and in every car.",
+        "It works in the browser. The first time, the page loads the media engine, about 31 MB. After that it works on the video on your own device."
+      ] },
+      { "h": "Quality and size", "p": [
+        "DropFlow uses a high variable quality, so quiet parts take less space. For most recordings this means about 170 to 210 kbps. An hour of sound is then around 80 to 90 MB, much less than the video.",
+        "MP3 cannot be better than the sound in the video. If the video has weak sound, the MP3 has it too."
+      ] },
+      { "h": "Limits", "p": [
+        "In the browser a file can be up to 700 MB, and a long video takes some minutes. For larger files use the desktop app, which is usually faster.",
+        "To keep only one part, cut the video first and then convert it.",
+        "Convert videos that are yours or that you may use. Music and films belong to their owners, also after you change the format."
+      ] }
+    ],
+    "faq": [
+      { "q": "Is the video uploaded?", "a": "No. Your browser does the work on your device, so a private recording stays private." },
+      { "q": "It says there is no sound. Why?", "a": "The video has no sound track. Screen recordings are often saved without sound. Play the file and check." },
+      { "q": "Should I choose MP3 or M4A?", "a": "MP3 works on more old devices. M4A gives a similar sound in a smaller file, and new phones play it well." }
+    ]
+  },
+  "/convert/srt-to-vtt": {
+    "sections": [
+      { "h": "What is the difference", "p": [
+        "SRT and VTT hold the same thing: lines of text with a start time and an end time. Video editors and players mostly use SRT. Web pages need VTT, because the HTML track element reads only that format.",
+        "A VTT file starts with the word WEBVTT. Its times use a dot before the milliseconds, and SRT uses a comma."
+      ] },
+      { "h": "An example", "p": [
+        "In SRT a time line looks like this: 00:00:05,200 --> 00:00:08,000. In VTT the same line is 00:00:05.200 --> 00:00:08.000.",
+        "The converter changes this for every line and keeps your bold, italic and underlined text. Color tags are removed. The times themselves do not move."
+      ] },
+      { "h": "Arabic subtitles", "p": [
+        "Old Arabic SRT files often use the Windows-1256 encoding, and then a web page shows strange letters. The converter recognises this encoding and saves the VTT as UTF-8, which browsers read correctly.",
+        "If a full stop appears on the wrong side of an Arabic line, the player is setting the direction of the line. Test the file in the player that you will really use."
+      ] }
+    ],
+    "faq": [
+      { "q": "How do I add the VTT file to my page?", "a": "Put a track element inside the video element, with the file in src, kind set to subtitles, and srclang set to ar or en." },
+      { "q": "Can I convert VTT back to SRT?", "a": "Yes. The web app converts both ways, and it also reads ASS, SBV and other subtitle formats." },
+      { "q": "The subtitles come too early. Does this fix them?", "a": "No. Converting keeps the times as they are. Shift the times in a subtitle editor first, then convert." }
+    ]
+  }
+}

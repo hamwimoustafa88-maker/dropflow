@@ -8,7 +8,7 @@ The repository is public and open to contributors; the DropFlow name/logo are re
 **Status (2026-12-16):** browser-tools round (`/tools`, 95 utilities, DXF, 7z encryption; history entry 2026-12-16). **Earlier (2026-11-18):** a feature round adopted ideas from another open-source converter (history entry 2026-11-18; status.md first section). **Earlier (2026-10-21):** The owner told us to build all remaining phases without waiting. The Phase 0 manual gate
 (`docs/phase0-checklist.md`) was our own rule; the owner reports the drag test PASSED on their PC (2026-10-21, per-row results not recorded; Windows 11 and
 multi-monitor/DPI untested) — remaining input-capture risk is tracked in `docs/status.md`, which is the honest
-verified-vs-unverified ledger: read it before claiming anything works. Landing page (`web/`, ar/en, static, noindex) is done; CTAs
+verified-vs-unverified ledger: read it before claiming anything works. Landing page (`web/`, ar/en, static) is done; CTAs
 are inert "Soon" badges until a release exists. GitHub: public repo `hamwimoustafa88-maker/dropflow` (remote `origin`, branch `main`); release v0.4.1 (2026-12-17; Windows x64 + ARM64, macOS, Linux, Android; unsigned except Android). Vercel: LIVE at https://dropflow.scouthub.dev (project `moustafa-hamwis-projects/dropflow`, checked from outside 2026-10-21); since 2026-11-11 the Vercel MCP connector reads deployments and build logs (team id `team_OrtB2bAfjUT4usaCRVFnerWJ`). No Vercel CLI login on this machine. External audit: Kashef (https://kashef.scouthub.dev, API key from the owner, never committed; scouthub.dev is verified there, so scans include active checks). .NET 10 SDK 10.0.402 is
 installed (new terminals may need a restart to see it on PATH). The dev machine now has FFmpeg 9.0.2, qpdf 12.4.2, LibreOffice, Tesseract and
 four AI models, and the installer ships FFmpeg, qpdf, Tesseract (+ Arabic data) and 7-Zip `7za.exe` 26.06 inside (ADR-0012): users never download a program.
@@ -117,6 +117,12 @@ After every change to the project (code, docs, decisions, dependencies), before 
 3. Keep at most 30 entries here; move older ones to `docs/history.md`.
 
 ## Project History
+- 2026-12-23 — Search engines get 62 pages, not 260 (owner approved the plan after an audit: Google knew none of the site, tool pages had 70-100 words):
+  `web/src/data/indexed-pages.json` (9 core pages, 12 tools, 10 conversions, ar + en) feeds the sitemap; every other page stays open but says
+  `noindex, follow` (`pageMetadata` in `lib/seo.ts`). Each listed tool/conversion has a guide (`web/messages/page-guides/{ar,en}.json`, rendered on the
+  server by `components/PageGuide.tsx`, not in the desktop export) with FAQPage JSON-LD. To offer another page: write its guide in both languages, then
+  add it to the list. Tool titles no longer say «مجانية» for masculine names; none exceeds 65 characters. Tests: `page-guides.test.ts`,
+  `page-guide-examples.test.ts` (the numbers in the texts are what the tools answer), `e2e/sections/seo.mjs`. — web/**
 - 2026-12-17 — Vercel deployment storage 3.61 GB (owner: "check it and reduce it"): 39 kept deployments × ~90 MB (72 MB is `public/vendor`),
   half of them Dependabot previews. Ignored Build Step set on the project via the Vercel MCP (only `main`, only when `web/` or `catalog/`
   changed; verified: a docs-only push is skipped); retention policy set in the dashboard (1 week for previews/canceled/errored, 30 days production); /vendor stays on Vercel (owner). — docs/vercel-costs.md

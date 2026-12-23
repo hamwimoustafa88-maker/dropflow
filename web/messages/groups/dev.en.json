@@ -2,7 +2,7 @@
   "utilities": {
     "uuid-generator": {
       "name": "UUID generator",
-      "description": "Random (v4) or time-ordered (v7) IDs, made in your browser.",
+      "description": "Make random (v4) or time-ordered (v7) UUIDs, one or many at a time. They are created in your browser.",
       "version": "Version",
       "v4": "v4 — random",
       "v7": "v7 — time-ordered",

@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { languages, PAGES } from "@/lib/seo";
+import { INDEXED_PAGES, languages } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 // Static either way; said explicitly because the desktop static export (DROPFLOW_DESKTOP_EXPORT) requires it.
 export const dynamic = "force-static";
 
-// Every page in every locale, each with its hreflang alternates (ar, en, x-default -> Arabic).
+// Every page offered to search engines (src/data/indexed-pages.json) in every locale, each with its hreflang alternates (ar, en, x-default -> Arabic).
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PAGES.flatMap((path) =>
+  return INDEXED_PAGES.flatMap((path) =>
     routing.locales.map((locale) => ({
       url: `${SITE_URL}/${locale}${path}`,
       changeFrequency: path === "" || path === "/app" ? ("weekly" as const) : ("monthly" as const),

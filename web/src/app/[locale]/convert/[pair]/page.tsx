@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Downloads } from "@/components/DownloadButtons";
+import { PageGuide } from "@/components/PageGuide";
 import { SubpageShell } from "@/components/SubpageShell";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -91,7 +92,8 @@ export default async function Page({ params }: Props) {
       </section>
 
       <section className="relative mx-auto max-w-4xl px-4 pb-20 sm:px-6">
-        <h2 className="text-2xl font-bold tracking-tight">{t("related")}</h2>
+        <PageGuide locale={locale} path={`/convert/${pair.slug}`} faqTitle={t("faq")} />
+        <h2 className="mt-12 text-2xl font-bold tracking-tight">{t("related")}</h2>
         <ul className="mt-4 flex flex-wrap gap-2">
           {related(pair).map((p) => (
             <li key={p.slug}>

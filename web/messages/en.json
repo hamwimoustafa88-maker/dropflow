@@ -1053,6 +1053,7 @@
     "step2": "Tap Shift",
     "step3": "Drop on {to}",
     "tryWeb": "Convert in the browser",
+    "faq": "Common questions",
     "related": "Related",
     "popular": "Popular conversions",
     "metaTitle": "Convert {from} to {to} free, offline · DropFlow",
@@ -1089,7 +1090,8 @@
       "count": "{count, plural, one {# tool} other {# tools}}",
       "metaTitle": "Free browser tools — DropFlow",
       "metaDescription": "Generators, encoders, calculators and design helpers that run in your browser. Nothing is uploaded.",
-      "pageMetaTitle": "{name} — free, in your browser | DropFlow"
+      "pageMetaTitle": "{name}, free in your browser | DropFlow",
+      "faq": "Common questions"
     },
     "categories": {
       "developer": "Developer",

@@ -12,7 +12,7 @@ const keys = (o: unknown, p = ""): string[] =>
     : [p];
 
 describe("settings, guides and comparison pages", () => {
-  it("are in the sitemap list, and their pages exist", () => {
+  it("are in the page list, and their pages exist", () => {
     for (const p of sitePages.pages) {
       expect(PAGES).toContain(p);
       expect(() => readFileSync(join(process.cwd(), "src", "app", "[locale]", ...p.slice(1).split("/"), "page.tsx"))).not.toThrow();

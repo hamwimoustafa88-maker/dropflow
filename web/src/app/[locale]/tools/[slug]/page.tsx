@@ -4,11 +4,13 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { notFound } from "next/navigation";
 import { FavoriteStar, RecordRecent } from "@/components/FavoriteStar";
 import { NetBadge } from "@/components/NetBadge";
+import { PageGuide } from "@/components/PageGuide";
 import { SubpageShell } from "@/components/SubpageShell";
 import { UtilityHost } from "@/components/UtilityHost";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { pageMetadata } from "@/lib/seo";
+import { pageGuide } from "@/lib/page-guides";
+import { MAX_TITLE, pageMetadata } from "@/lib/seo";
 import { DESKTOP_EXPORT } from "@/lib/desktop";
 import { UTILITIES, utilitiesIn, utilityBySlug } from "@/lib/utilities";
 
@@ -28,10 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale) || !tool) return {};
   const t = await getTranslations({ locale, namespace: "utilities" });
   const m = await getTranslations({ locale, namespace: "meta" });
+  const name = t(`${slug}.name`);
+  const title = t("hub.pageMetaTitle", { name });
   return pageMetadata({
     locale,
     path: `/tools/${slug}`,
-    title: t("hub.pageMetaTitle", { name: t(`${slug}.name`) }),
+    title: pageGuide(locale, `/tools/${slug}`)?.title ?? (title.length > MAX_TITLE ? `${name} | DropFlow` : title),
     description: t(`${slug}.description`),
     imageAlt: m("ogAlt"),
   });
@@ -68,6 +72,8 @@ export default async function Page({ params }: Props) {
             <UtilityHost slug={slug} />
           </NextIntlClientProvider>
         </div>
+        {/* The Windows app's offline Tools window shows the tool alone. */}
+        {DESKTOP_EXPORT ? null : <PageGuide locale={locale} path={`/tools/${slug}`} faqTitle={t("hub.faq")} />}
         {related.length > 0 ? (
           <nav className="mt-12" aria-label={t(`categories.${tool.category}`)}>
             <ul className="flex flex-wrap gap-2">

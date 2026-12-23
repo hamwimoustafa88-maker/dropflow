@@ -3,15 +3,22 @@ import { routing } from "@/i18n/routing";
 import { operatingSystems } from "./downloads";
 import { PAIRS } from "./pairs";
 import { UTILITIES } from "./utilities";
+import indexedPages from "@/data/indexed-pages.json";
 import sitePages from "@/data/site-pages.json";
 import { GPL_URL, RELEASES_URL, REPO_URL, SCOUTHUB_SOCIAL, SCOUTHUB_URL, SITE_URL } from "./site";
 
 // Search metadata shared by every page: canonical + hreflang (ar, en, x-default -> Arabic), Open Graph and Twitter card.
 // Next merges metadata shallowly, so each page passes its own title/description and gets the whole set back.
 
-/** Every indexable page, as the path after the locale ("" = landing). The sitemap lists each one in every locale. */
+/** Every page of the site, as the path after the locale ("" = landing). Search engines are offered only INDEXED_PAGES. */
 export const PAGES: readonly string[] = ["", "/app", "/cli", "/privacy", "/terms", ...sitePages.pages, ...PAIRS.map((p) => `/convert/${p.slug}`), "/tools", ...UTILITIES.map((u) => `/tools/${u.slug}`)];
+/** The pages offered to search engines (src/data/indexed-pages.json). The sitemap lists each one in every locale; the others say noindex. */
+export const INDEXED_PAGES: readonly string[] = indexedPages.pages;
+const indexed = new Set(INDEXED_PAGES);
 export type PagePath = string;
+
+/** Longest title that search results usually show in full. */
+export const MAX_TITLE = 65;
 
 const OG_LOCALE: Record<string, string> = { ar: "ar_AR", en: "en_US" };
 
@@ -32,6 +39,7 @@ export function pageMetadata({ locale, path, title, description, imageAlt }: { l
     title,
     description,
     alternates: { canonical: url, languages: languages(path) },
+    ...(indexed.has(path) ? {} : { robots: { index: false, follow: true } }),
     openGraph: {
       type: "website",
       siteName: "DropFlow",
@@ -118,6 +126,17 @@ export function softwareJsonLd(locale: string, description: string, faq: { q: st
 /** JSON.stringify for an inline <script type="application/ld+json">: `<` is escaped so no text can close the tag. */
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** schema.org FAQPage for the questions shown on a page. */
+export function faqJsonLd(locale: string, path: string, faq: { q: string; a: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": `${SITE_URL}/${locale}${path}#faq`,
+    inLanguage: locale,
+    mainEntity: faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
 }
 
 /** schema.org HowTo graph for a guide page: one HowTo per browser / platform, each with its numbered steps. */

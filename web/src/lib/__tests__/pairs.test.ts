@@ -37,7 +37,7 @@ describe("popular conversion pages", () => {
     }
   });
 
-  it("is in the sitemap page list, and every page links somewhere related", () => {
+  it("is in the page list, and every page links somewhere related", () => {
     for (const p of PAIRS) {
       expect(PAGES).toContain(`/convert/${p.slug}`);
       expect(related(p).length, p.slug).toBeGreaterThan(0);

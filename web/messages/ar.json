@@ -1053,6 +1053,7 @@
     "step2": "اضغط Shift",
     "step3": "أفلت على {to}",
     "tryWeb": "حوّل في المتصفح",
+    "faq": "أسئلة شائعة",
     "related": "تحويلات قريبة",
     "popular": "تحويلات شائعة",
     "metaTitle": "تحويل {from} إلى {to} مجاناً ودون إنترنت · DropFlow",
@@ -1089,7 +1090,8 @@
       "count": "{count, plural, zero {لا أدوات} one {أداة واحدة} two {أداتان} few {# أدوات} many {# أداة} other {# أداة}}",
       "metaTitle": "أدوات مجانية في المتصفح — DropFlow",
       "metaDescription": "مولّدات ومرمّزات وحاسبات وأدوات تصميم تعمل في متصفحك. لا يُرفع أي شيء.",
-      "pageMetaTitle": "{name} — مجانية وفي متصفحك | DropFlow"
+      "pageMetaTitle": "{name} مجانًا في متصفحك | DropFlow",
+      "faq": "أسئلة شائعة"
     },
     "categories": {
       "developer": "للمطورين",

@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { sleep } from "../cdp.mjs";
 import { check, section } from "../helpers.mjs";
 
@@ -15,16 +15,10 @@ const SCOUTHUB_SOCIAL = [
   "https://www.threads.com/@scouthub.lab",
 ];
 const LOCALES = ["ar", "en"];
-// Popular conversion pages (src/data/pairs.json): the sitemap must list all of them; the per-page checks use two samples.
-const PAIR_PATHS = JSON.parse(readFileSync(new URL("../../src/data/pairs.json", import.meta.url), "utf8")).pairs.map((p) => `/convert/${p.slug}`);
-// Utility pages (src/data/utilities/*.json, one file per group) and their hub /tools.
-const UTILITY_DIR = new URL("../../src/data/utilities/", import.meta.url);
-const UTILITY_PATHS = ["/tools", ...readdirSync(UTILITY_DIR).filter((f) => f.endsWith(".json")).flatMap((f) => JSON.parse(readFileSync(new URL(f, UTILITY_DIR), "utf8")).map((u) => `/tools/${u.slug}`))];
-// Settings, guides and the comparison page (src/data/site-pages.json).
-const SITE_PATHS = JSON.parse(readFileSync(new URL("../../src/data/site-pages.json", import.meta.url), "utf8")).pages;
-const ALL_PATHS = ["", "/app", "/cli", "/privacy", "/terms", ...SITE_PATHS, ...PAIR_PATHS, ...UTILITY_PATHS];
+// The pages offered to search engines (src/data/indexed-pages.json): the sitemap lists exactly these. The others say noindex.
+const ALL_PATHS = JSON.parse(readFileSync(new URL("../../src/data/indexed-pages.json", import.meta.url), "utf8")).pages;
 const ALL_PAGES = ALL_PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
-const PATHS = ["", "/app", "/cli", "/privacy", "/terms", "/convert/heic-to-jpg", "/convert/pdf-to-word", "/settings", "/guides/verify-no-upload"];
+const PATHS = ["", "/app", "/cli", "/privacy", "/terms", "/convert/heic-to-jpg", "/convert/pdf-to-word", "/tools/zakat-calculator", "/tools/uuid-generator", "/settings", "/guides/verify-no-upload"];
 const PAGES = PATHS.flatMap((p) => LOCALES.map((l) => `/${l}${p}`));
 // The footer line "© 2026 DropFlow. All rights reserved." is the owner's wording (2026-10-23); the software itself is still GPL, never "proprietary".
 const RIGHTS = /proprietary|برنامج مملوك/i;
@@ -54,7 +48,7 @@ export async function seo({ b, base }) {
     check("sitemap.xml is well-formed XML", !parsed.error);
     const urls = parsed.urls ?? [];
     const paths = urls.map((u) => new URL(u.loc).pathname).sort();
-    check(`sitemap lists exactly the ${ALL_PAGES.length} pages (ar/en x landing, app, cli, privacy, terms, popular conversions, tools)`, JSON.stringify(paths) === JSON.stringify([...ALL_PAGES].sort()), paths.join(" "));
+    check(`sitemap lists exactly the ${ALL_PAGES.length} pages (ar/en x landing, app, cli, privacy, terms, the tools and conversions with a guide)`, JSON.stringify(paths) === JSON.stringify([...ALL_PAGES].sort()), paths.join(" "));
     const origins = new Set(urls.map((u) => new URL(u.loc).origin));
     check("every sitemap URL is absolute https on one origin", origins.size === 1 && [...origins][0].startsWith("https://"), [...origins].join(" "));
     const bad = urls.filter((u) => {
@@ -65,7 +59,7 @@ export async function seo({ b, base }) {
     check("every sitemap URL has hreflang ar, en and x-default (-> Arabic)", urls.length === ALL_PAGES.length && bad.length === 0, bad.map((u) => u.loc).join(" "));
   });
 
-  await section("seo: every page is indexable with canonical, hreflang, Open Graph, Twitter, one h1, lang/dir", async () => {
+  await section("seo: indexed pages have no robots tag and the others say noindex, follow; canonical, hreflang, Open Graph, Twitter, one h1, lang/dir", async () => {
     for (const path of PAGES) {
       await b.goto(`${base}${path}`, path.endsWith("/app") ? 1600 : 1000);
       const m = await b.ev(`(() => {
@@ -86,7 +80,8 @@ export async function seo({ b, base }) {
       })()`);
       const loc = path.slice(1, 3);
       const rest = path.slice(3);
-      check(`${path}: no noindex/nofollow robots meta`, !m.robots.some((c) => /noindex|nofollow/i.test(c)), m.robots.join(",") || "none");
+      const offered = ALL_PATHS.includes(rest);
+      check(`${path}: ${offered ? "no noindex/nofollow robots meta" : "says noindex, follow"}`, offered ? !m.robots.some((c) => /noindex|nofollow/i.test(c)) : m.robots.length === 1 && /^noindex, ?follow$/i.test(m.robots[0]), m.robots.join(",") || "none");
       check(`${path}: canonical points at itself`, m.canonical && new URL(m.canonical).pathname === path && new URL(m.canonical).protocol === "https:", m.canonical);
       check(`${path}: hreflang ar / en / x-default`, m.alt.ar === `/ar${rest}` && m.alt.en === `/en${rest}` && m.alt["x-default"] === `/ar${rest}`, JSON.stringify(m.alt));
       check(
